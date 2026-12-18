@@ -5,100 +5,242 @@
     "full": "Raghunathareddy GR"
   },
   "email": "raghunathareddygr94@gmail.com",
-  "tagline": "Engineering reliable ML systems, from experiment tracking to production-grade MLOps.",
-  "description": "AI/ML Engineer specializing in MLOps, scalable deployment, and cloud infrastructure — architecting end-to-end ML lifecycles and production-grade systems.",
+  "siteDomain": "raghunath-portfolio-beta.vercel.app",
+  "tagline": "More than models in notebooks — infrastructure built to hold under real traffic.",
+  "description": "AI/ML and MLOps engineer in Bengaluru building edge deployment runtimes, Kubernetes inference systems, feature pipelines, and continuous-control benchmarks.",
   "roles": {
-    "short": "AI/ML Engineer",
-    "detailed": "MLOps & Cloud Infrastructure | Production ML Systems | CI/CD Automation"
+    "short": "AI/ML & MLOps Engineer",
+    "detailed": "Edge ML & OTA · Kubernetes Inference · Feature Pipelines · RL Systems"
   },
   "location": {
     "based": "Bengaluru, India",
+    "code": "IN",
+    "timezone": "Asia/Kolkata",
     "availability": "Bengaluru / Remote"
   },
   "available": true,
-  "bio": "AI & Machine Learning engineer-in-the-making, currently pursuing a B.Tech in AI/ML while independently building and shipping production-grade MLOps systems. Self-taught through hands-on projects rather than a formal role — architecting end-to-end ML lifecycles, automating CI/CD pipelines, and managing containerized cloud infrastructure. Focused on low-latency inference APIs, feature-store architecture that eliminates training-serving skew, and drift monitoring for production-grade ML systems.",
+  "bio": "I am an AI/ML and MLOps engineer pursuing a B.Tech at REVA University in Bengaluru (2023–2027). Rather than leaving models inside notebooks, I focus on the systems around them: signed delta deployments on constrained edge hardware, autoscaled inference APIs, point-in-time feature pipelines, and honest benchmark harnesses.",
+  "thesis": "More than models in notebooks — infrastructure built to hold under real traffic.",
   "stats": [
-    { "value": "<100ms", "label": "Inference Latency" },
-    { "value": "500+", "label": "Concurrent Users Tested" },
-    { "value": "100%", "label": "Pipeline Reproducibility" }
+    { "value": "< 8 MB", "label": "Static Go Edge Daemon" },
+    { "value": "654k+", "label": "Real AMFI NAVs Indexed" },
+    { "value": "87.9%", "label": "Test Coverage on ReviewPilot" },
+    { "value": "59 / 59", "label": "RL Benchmark Tests Passing" }
   ],
   "skills": [
-    "MLOps",
-    "MLflow",
-    "Docker",
-    "Kubernetes",
-    "AWS",
-    "GitHub Actions",
-    "Python",
-    "FastAPI",
-    "PyTorch",
-    "Scikit-learn",
-    "Feast (Feature Store)",
-    "DVC",
-    "PySpark",
-    "SQL",
-    "Evidently AI",
-    "Prometheus & Grafana"
+    {
+      "group": "Languages",
+      "items": ["Python", "Go", "TypeScript", "C++17", "SQL"]
+    },
+    {
+      "group": "ML & Systems",
+      "items": ["PyTorch", "ONNX Runtime", "TensorRT", "MLflow", "Evidently AI", "Feast", "PySpark", "Scikit-learn"]
+    },
+    {
+      "group": "Infra & Backend",
+      "items": ["Docker", "Kubernetes", "AWS", "FastAPI", "Flask", "PostgreSQL", "Redis", "Prometheus & Grafana", "GitHub Actions"]
+    }
   ],
   "experience": [
     {
       "id": 1,
+      "role": "Founder & Builder — mlopsde.me",
+      "company": "Open-Source Edge MLOps",
+      "period": "2026",
+      "periodEnd": "Present",
+      "location": "Bengaluru, India",
+      "bullets": [
+        "Built a statically compiled Go 1.25 edge daemon (<8 MB UPX) with Ed25519 + SHA-256 verification, bsdiff4 delta patching, and atomic A/B slot rollback under 300 ms.",
+        "Shipped a multi-tenant Flask + PostgreSQL/Redis control plane and published the mlops-dev Python SDK & CLI on PyPI."
+      ]
+    },
+    {
+      "id": 2,
       "role": "B.Tech, Artificial Intelligence & Machine Learning",
       "company": "REVA University",
-      "companyShort": "REVA UNIVERSITY",
-      "type": "Degree",
-      "location": "Bengaluru, India",
       "period": "2023",
       "periodEnd": "Expected 2027",
+      "location": "Bengaluru, India",
       "bullets": [
         "CGPA: 8.2 / 10",
-        "Relevant coursework: Algorithms, Data Structures, Database Management Systems, Machine Learning"
-      ],
-      "desc": "Bachelor's degree focused on AI/ML fundamentals, algorithms, and systems coursework.",
-      "tech": ["AI/ML", "DSA", "DBMS", "Algorithms"]
+        "Core coursework: Algorithms, Data Structures, Database Management Systems, Machine Learning."
+      ]
     }
+  ],
+  "categories": [
+    "ALL",
+    "EDGE & MLOPS",
+    "K8S & DATA",
+    "APPLIED AI & RL"
   ],
   "projects": [
     {
       "id": 1,
-      "title": "MLOps.dev",
-      "subtitle": "Edge-Native MLOps Platform",
-      "type": "Founder & CEO",
+      "index": "01",
+      "title": "mlopsde.me",
+      "subtitle": "Edge MLOps Control Plane & Go Daemon",
+      "category": "EDGE & MLOPS",
+      "type": "Edge Runtime · Founder",
+      "year": "2026",
       "link": "https://www.mlopsde.me",
-      "linkLabel": "Visit Site",
+      "linkLabel": "Live Site",
+      "repo": "https://github.com/Raghunath2604/Raghunath2604-mlops-dev",
       "image": "/assets/project-mlopsdev.png",
-      "tech": ["Go", "Python", "ONNX Runtime", "TensorRT", "PostgreSQL", "Flask", "JWT", "PyPI SDK"],
-      "desc": "Founded and built an edge-native MLOps platform for deploying ML models to fleets of ARM devices — Jetson boards, Raspberry Pis — without brittle SSH scripts. A 7.4MB Go agent handles offline-first inference with on-device drift detection in under 2ms, pull-based delta model syncing, and one-command rollbacks. Shipped a 41-endpoint multi-tenant control-plane API, a published Python SDK and CLI (pip install mlops-dev), and a full marketing site with a waitlist and Discord community — built for regulated industries like medical devices and manufacturing that need an auditable record of exactly what model ran on which device, on which date."
+      "palette": "dark",
+      "metrics": [
+        { "label": "Binary Size", "value": "< 8 MB" },
+        { "label": "Slot Rollback", "value": "< 300 ms" },
+        { "label": "Drift Threshold", "value": "0.70 KL" }
+      ],
+      "tech": ["Go 1.25", "Python SDK", "Flask", "SQLite WAL", "Ed25519", "bsdiff4", "PostgreSQL", "Redis"],
+      "desc": "Separates model training from edge fleet operations across Jetson, Hailo, Rockchip RK3588, Coral TPU, and OpenVINO devices. Pairs a statically compiled Go daemon enforcing cgroups v2 memory/thermal limits and Ed25519-signed A/B delta slots with a Flask control plane and published PyPI CLI (pip install mlops-dev)."
     },
     {
       "id": 2,
-      "title": "Text Classification Engine",
-      "subtitle": "CI/CD & Drift Monitoring",
-      "type": "MLOps Pipeline",
-      "link": "https://github.com/Raghunath2604/ticket-classification-mlops",
-      "image": "/assets/project-1.png",
-      "tech": ["Python", "Hugging Face", "MLflow", "Evidently AI", "GitHub Actions", "FastAPI", "Docker", "AWS EC2"],
-      "desc": "Automated NLP classification pipeline with continuous integration, automated evaluation, and deployment. Evidently AI runs scheduled drift checks to catch data and target drift early, while the MLflow Model Registry manages versioning and promotion from staging to production. A GitHub Actions workflow runs linters and tests, builds Docker images, and auto-deploys to AWS EC2 on every change."
+      "index": "02",
+      "title": "cv-inference-k8s",
+      "subtitle": "Containerized Vision Service & HPA",
+      "category": "K8S & DATA",
+      "type": "Kubernetes Inference",
+      "year": "2026",
+      "link": "https://github.com/Raghunath2604/cv-inference-k8s",
+      "linkLabel": "GitHub Repo",
+      "repo": "https://github.com/Raghunath2604/cv-inference-k8s",
+      "image": "/assets/project-2.png",
+      "palette": "dark",
+      "metrics": [
+        { "label": "Validation Acc", "value": "93.4%" },
+        { "label": "Model Params", "value": "~50K" },
+        { "label": "Load Test", "value": "500 users" }
+      ],
+      "tech": ["PyTorch", "FastAPI", "Kubernetes", "Docker", "Prometheus", "Grafana", "Locust", "Java"],
+      "desc": "Production computer-vision inference microservice wrapping a 50K-parameter PyTorch ShapeCNN. Moving inference off the async event loop onto a thread pool cut 20-user latency from 3.3 s down to 150 ms. Includes HPA (2→10 replicas), PDB/NetworkPolicy manifests, and validated Prometheus/Grafana dashboards."
     },
     {
       "id": 3,
-      "title": "Real-Time Inference System",
-      "subtitle": "Kubernetes & Monitoring Stack",
-      "type": "Cloud Infrastructure",
-      "link": "https://github.com/Raghunath2604/cv-inference-k8s",
-      "image": "/assets/project-2.png",
-      "tech": ["Kubernetes", "Docker", "FastAPI", "Prometheus", "Grafana", "Locust", "Java"],
-      "desc": "Containerized a computer vision model and orchestrated its deployment as a Kubernetes microservice. Horizontal Pod Autoscaling and tuned resource limits held inference latency under 100ms during traffic spikes, validated by load-testing 500+ concurrent users with Locust. Prometheus and Grafana dashboards track error rates, latency percentiles, and hardware utilization."
+      "index": "03",
+      "title": "Bluestock Analytics",
+      "subtitle": "Mutual Fund Intelligence & Walk-Forward CV",
+      "category": "APPLIED AI & RL",
+      "type": "Quantitative Platform",
+      "year": "2026",
+      "link": "https://bluestock-analytics.vercel.app/",
+      "linkLabel": "Live App",
+      "repo": "https://github.com/Raghunath2604/BLUESTOCK",
+      "image": "/assets/project-bluestock.png",
+      "palette": "dark",
+      "metrics": [
+        { "label": "Daily NAV Rows", "value": "654,683" },
+        { "label": "24m Holdout AUC", "value": "0.680" },
+        { "label": "Active Schemes", "value": "166" }
+      ],
+      "tech": ["Python 3.12", "FastAPI", "React 18", "TypeScript", "SQLite WAL", "SLSQP", "Three.js", "Streamlit"],
+      "desc": "Built on 20 years of real AMFI NAVs and NSE TRI indices with zero synthetic investor records. Implements strict H-month embargoed walk-forward CV, a Q1–Q11 transactional ingestion firewall, Ledoit-Wolf shrinkage with Max Sharpe / Risk Parity solvers, and 2,500-path Monte Carlo crash stress simulations."
     },
     {
       "id": 4,
-      "title": "Feature Store & Lineage Pipeline",
-      "subtitle": "Data-Centric ML Infrastructure",
+      "index": "04",
+      "title": "ReviewPilot",
+      "subtitle": "Schema-Validated Automated PR Reviewer",
+      "category": "APPLIED AI & RL",
+      "type": "Full-Stack AI System",
+      "year": "2026",
+      "link": "https://reviewpilot-gamma-indol.vercel.app/",
+      "linkLabel": "Live App",
+      "repo": "https://github.com/Raghunath2604/review_pilot",
+      "image": "/assets/project-reviewpilot.png",
+      "palette": "light",
+      "metrics": [
+        { "label": "Vitest Coverage", "value": "87.9%" },
+        { "label": "REST Endpoints", "value": "10" },
+        { "label": "Backend Tests", "value": "44 pass" }
+      ],
+      "tech": ["TypeScript 5.7", "React 18", "Express 5", "PostgreSQL 16", "Prisma", "Zod", "Docker"],
+      "desc": "Analyzes raw git diffs and GitHub PRs for bugs, security risks, performance issues, and missing tests. LLM output is enforced through runtime Zod schemas with automatic single-retry recovery, per-user rate limiting (10 req/hr), and IDOR-protected ACCEPTED vs FALSE_POSITIVE feedback loops."
+    },
+    {
+      "id": 5,
+      "index": "05",
+      "title": "PPO vs SAC vs TD3",
+      "subtitle": "Continuous Control Benchmark Harness",
+      "category": "APPLIED AI & RL",
+      "type": "RL Systems & Paper",
+      "year": "2026",
+      "link": "https://ppo-vs-sac.vercel.app",
+      "linkLabel": "Live App",
+      "repo": "https://github.com/Raghunath2604/ppo-vs-sac",
+      "image": "/assets/project-ppo.png",
+      "palette": "dark",
+      "metrics": [
+        { "label": "PPO Throughput", "value": "119.0 SPS" },
+        { "label": "SAC Steps to θ", "value": "4,500" },
+        { "label": "Test Suite", "value": "59 / 59" }
+      ],
+      "tech": ["PyTorch 2.14", "Gymnasium 1.4", "MuJoCo 3.15", "TorchScript", "FastAPI", "LaTeX"],
+      "desc": "From-scratch PyTorch implementations of PPO, SAC, and TD3 evaluated on HalfCheetah-v5 across both environment sample efficiency and wall-clock autograd compute cost (PPO 38.3% update share vs 91.0% off-policy). Ships with multiprocess seed runner, IEEE LaTeX preprint, and FastAPI TorchScript serving."
+    },
+    {
+      "id": 6,
+      "index": "06",
+      "title": "txn-feature-pipeline",
+      "subtitle": "Point-in-Time Feature Store & Lineage",
+      "category": "K8S & DATA",
       "type": "Data Engineering",
+      "year": "2026",
       "link": "https://github.com/Raghunath2604/txn-feature-pipeline",
+      "linkLabel": "GitHub Repo",
+      "repo": "https://github.com/Raghunath2604/txn-feature-pipeline",
       "image": "/assets/project-3.png",
-      "tech": ["AWS S3", "DVC", "Feast", "PySpark", "Scikit-learn", "SQL"],
-      "desc": "Built a data-centric pipeline for high-frequency transactional anomaly detection. Feast Feature Store serves consistent features across batch training and low-latency online inference, eliminating training-serving skew, while a 2GB dataset is version-controlled with DVC on AWS S3 for full pipeline reproducibility."
+      "palette": "dark",
+      "metrics": [
+        { "label": "ROC-AUC", "value": "0.911" },
+        { "label": "Indexed Scan", "value": "23–30×" },
+        { "label": "Automated Tests", "value": "18 / 18" }
+      ],
+      "tech": ["PySpark", "Feast", "DVC", "AWS S3", "Terraform", "PostgreSQL", "Scikit-learn", "FastAPI"],
+      "desc": "Data-centric anomaly pipeline combining PySpark rolling window features (rangeBetween -7d to -1s), Feast offline/online parity verification, and byte-verified DVC lineage. Caught a cold-start sentinel hijack driving 91% of flags and traced a misleading 2,339× benchmark claim to PostgreSQL JIT."
+    },
+    {
+      "id": 7,
+      "index": "07",
+      "title": "Ticket Classification",
+      "subtitle": "DistilBERT CI/CD & Drift Monitoring",
+      "category": "EDGE & MLOPS",
+      "type": "MLOps Pipeline",
+      "year": "2026",
+      "link": "https://github.com/Raghunath2604/ticket-classification-mlops",
+      "linkLabel": "GitHub Repo",
+      "repo": "https://github.com/Raghunath2604/ticket-classification-mlops",
+      "image": "/assets/project-1.png",
+      "palette": "light",
+      "metrics": [
+        { "label": "Val Accuracy", "value": "91.8%" },
+        { "label": "Macro F1", "value": "0.904" },
+        { "label": "Image Saved", "value": "~4 GB" }
+      ],
+      "tech": ["DistilBERT", "MLflow", "Evidently AI", "GitHub Actions", "FastAPI", "Docker", "AWS EC2"],
+      "desc": "End-to-end NLP classification service with MLflow 3.x alias promotion (staging → production), nightly Evidently drift checks, and Hadolint-clean CPU-only Docker packaging that trimmed ~4 GB of CUDA bloat. Fixed silent drift-key mismatches and passed 11/11 unit tests on fresh checkout."
+    },
+    {
+      "id": 8,
+      "index": "08",
+      "title": "HirePilot AI",
+      "subtitle": "Realtime WebRTC Voice Interview Platform",
+      "category": "APPLIED AI & RL",
+      "type": "Realtime Voice App",
+      "year": "2026",
+      "link": "https://hirepilot-two.vercel.app",
+      "linkLabel": "Live App",
+      "repo": "https://github.com/Raghunath2604/hirepilot",
+      "image": "/assets/project-hirepilot.png",
+      "palette": "light",
+      "metrics": [
+        { "label": "Transport", "value": "WebRTC" },
+        { "label": "Rounds", "value": "2 Stages" },
+        { "label": "Scoring", "value": "1–5 Cited" }
+      ],
+      "tech": ["Next.js", "TypeScript", "GPT-Realtime-2.1", "Supabase RLS", "Zod", "Upstash Redis", "Playwright"],
+      "desc": "Converts resumes and target roles into evidence-backed recruiter briefs and two structured WebRTC voice rounds (Technical + Behavioral). Ephemeral tokens minted at /api/realtime-token keep provider keys strictly server-side, paired with Supabase Row-Level Security and cited 1–5 rubrics."
     }
   ],
   "publications": [
@@ -156,7 +298,7 @@
       "platform": "Y Combinator",
       "year": "",
       "link": "https://www.ycombinator.com",
-      "desc": ""
+      "desc": "Track credential"
     },
     {
       "id": 8,
@@ -164,11 +306,12 @@
       "platform": "Infosys",
       "year": "",
       "link": "https://www.infosys.com",
-      "desc": ""
+      "desc": "Course completion"
     }
   ],
   "socials": [
-    { "label": "GitHub",   "href": "https://github.com/Raghunath2604" },
-    { "label": "LinkedIn", "href": "https://www.linkedin.com/in/raghunathareddy-gr-30a964341" }
+    { "label": "GitHub", "href": "https://github.com/Raghunath2604" },
+    { "label": "LinkedIn", "href": "https://www.linkedin.com/in/raghunathareddy-gr-30a964341" },
+    { "label": "mlopsde.me", "href": "https://www.mlopsde.me" }
   ]
 }

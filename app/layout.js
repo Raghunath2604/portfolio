@@ -1,77 +1,65 @@
-import { Geist, Geist_Mono, Baloo_2, Dancing_Script } from "next/font/google";
-import "./globals.css";
-import Cursor from "@/components/ui/Cursor";
-import MickyChat from "@/components/ui/MickyChat";
-import { SITE_URL } from '@/lib/siteConfig';
-import { Analytics } from "@vercel/analytics/next";
+import localFont from 'next/font/local'
+import { Analytics } from '@vercel/analytics/next'
+import { SITE_URL } from '@/lib/siteConfig'
+import profile from '@/data/profile.json'
+import './globals.css'
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const instrumentSerif = localFont({
+  src: [
+    { path: './fonts/instrument-serif-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/instrument-serif-italic.woff2', weight: '400', style: 'italic' },
+  ],
+  variable: '--font-instrument-serif',
+  display: 'swap',
+})
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const spaceGrotesk = localFont({
+  src: './fonts/space-grotesk-normal.woff2',
+  weight: '400 700',
+  variable: '--font-space-grotesk',
+  display: 'swap',
+})
 
-const baloo = Baloo_2({
-  variable: "--font-baloo",
-  subsets: ["latin"],
-  weight: ["400", "600", "800"],
-});
+const geistMono = localFont({
+  src: './fonts/geist-mono-normal.woff2',
+  weight: '400 600',
+  variable: '--font-geist-mono',
+  display: 'swap',
+})
 
-const dancing = Dancing_Script({
-  variable: "--font-dancing",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
-
-const description =
-  'AI/ML Engineer specializing in MLOps, scalable deployment, and cloud infrastructure — architecting end-to-end ML lifecycles and production-grade systems.';
+const description = profile.description
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Raghunathareddy GR | AI/ML Engineer',
-    template: '%s | Raghunathareddy GR',
+    default: `${profile.name.full} | ${profile.roles.short}`,
+    template: `%s | ${profile.name.full}`,
   },
   description,
   keywords: [
-    'Raghunathareddy GR',
+    profile.name.full,
     'AI/ML Engineer',
     'MLOps',
-    'Machine Learning Engineer',
-    'Cloud Infrastructure',
-    'Kubernetes',
-    'MLflow',
-    'CI/CD Automation',
+    'Edge AI',
+    'Kubernetes Inference',
     'Feature Store',
+    'Reinforcement Learning',
     'Bengaluru',
   ],
-  authors: [{ name: 'Raghunathareddy GR', url: SITE_URL }],
-  creator: 'Raghunathareddy GR',
+  authors: [{ name: profile.name.full, url: SITE_URL }],
+  creator: profile.name.full,
   openGraph: {
     type: 'website',
     locale: 'en_IN',
     url: SITE_URL,
-    siteName: 'Raghunathareddy GR',
-    title: 'Raghunathareddy GR | AI/ML Engineer',
+    siteName: profile.name.full,
+    title: `${profile.name.full} | ${profile.roles.short}`,
     description,
-    images: [
-      {
-        url: '/opengraph-image',
-        width: 1200,
-        height: 630,
-        alt: 'Raghunathareddy GR | AI/ML Engineer Portfolio',
-      },
-    ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Raghunathareddy GR | AI/ML Engineer',
+    title: `${profile.name.full} | ${profile.roles.short}`,
     description,
-    images: ['/opengraph-image'],
   },
   robots: {
     index: true,
@@ -103,37 +91,32 @@ export const metadata = {
     ],
   },
   manifest: '/favicons/manifest.webmanifest',
-};
+}
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${baloo.variable} ${dancing.variable} h-full antialiased`}
+      className={`${instrumentSerif.variable} ${spaceGrotesk.variable} ${geistMono.variable}`}
     >
-      <body suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${baloo.variable} ${dancing.variable} h-full antialiased`}>
+      <body suppressHydrationWarning>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'Person',
-              name: 'Raghunathareddy GR',
+              name: profile.name.full,
               url: SITE_URL,
-              email: 'raghunathareddygr94@gmail.com',
-              jobTitle: 'AI/ML Engineer',
-              sameAs: [
-                'https://github.com/Raghunath2604',
-                'https://www.linkedin.com/in/raghunathareddy-gr-30a964341',
-              ],
+              email: profile.email,
+              jobTitle: profile.roles.short,
+              sameAs: profile.socials.map((s) => s.href),
             }),
           }}
         />
-        <Cursor />
         {children}
-        <MickyChat />
         <Analytics />
       </body>
     </html>
-  );
+  )
 }

@@ -3,16 +3,15 @@
 ## Next.js version
 
 This project uses **Next.js 16.2.6** — breaking changes exist vs. older versions.
-Read `node_modules/next/dist/docs/` before writing any Next.js-specific code.
-Heed deprecation notices.
+Heed deprecation notices and keep React Compiler compatibility clean.
 
-## Key project constraints
+## Key project architecture & constraints
 
-- **No CSS scroll-snap.** Scroll is controlled entirely by `goTo(idx)` in `app/page.js` via GSAP. Do not add `scroll-snap-type` or native scroll behavior.
-- **CSS Modules only** for all component styles. No inline style objects except for GSAP-driven dynamic values.
-- **GSAP from `@/lib/gsap`** — not imported directly from `gsap`. This ensures ScrollTrigger is registered.
-- **All portfolio content in `data/profile.json`** — do not hardcode names, roles, or social links in components.
-- **`app/globals.css`** is the single source of truth for design tokens. CSS custom properties defined there are used across all modules.
-- **`lib/siteConfig.js`** exports `SITE_URL`. Use it in metadata and JSON-LD — not hardcoded strings.
-- **Three.js components** (`components/three/`) must be loaded with `dynamic(..., { ssr: false })` — they use browser APIs.
-- **`PublicationsFooterSection`** is a 300 vh sticky section covering 3 scroll steps. Do not split it into separate sections without updating `TOTAL` in `page.js`.
+- **Continuous scroll (Lenis + GSAP ScrollTrigger).** Native scroll snapping and wheel-hijacking (`goTo(idx)`) are retired. Smooth scrolling runs through `Lenis` wired to `ScrollTrigger.update()` in `app/page.js`.
+- **Three.js 3D world (`components/three/`):** Loaded with `dynamic(..., { ssr: false })`. Use `THREE.Timer` (not deprecated `THREE.Clock`) and dispose all geometries, materials, and textures cleanly on unmount.
+- **CSS Modules only** for component styling (`styles/ui/`, `styles/sections/`).
+- **GSAP from `@/lib/gsap`** — ensures `ScrollTrigger` is registered once.
+- **All portfolio content lives in `data/profile.json`** — do not hardcode names, roles, metrics, or links in components.
+- **`app/globals.css`** defines design tokens (`#f4f1ea` ivory, `#11100e` archival ink, `#c93b2b` vermilion accent).
+- **`lib/siteConfig.js`** exports `SITE_URL` for metadata, OG image, sitemap, and JSON-LD.
+- **No synthetic AI videos, click gates, or floating chatbot widgets.**

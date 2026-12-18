@@ -5,6 +5,7 @@ const nextConfig = {
     root: process.cwd(),
   },
   images: {
+    unoptimized: true,
     qualities: [75, 80, 95, 100],
   },
 };
