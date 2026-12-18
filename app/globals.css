@@ -1,57 +1,25 @@
 @import "tailwindcss";
 
-/* ─── Studio Editorial Design Tokens ────────────────────── */
 :root {
-  /* Surfaces — warm archival paper ↔ deep ink */
-  --bg-ivory: #f4f1ea;
-  --bg-ivory-soft: #ebe6dc;
-  --bg-ink: #11100e;
-  --bg-ink-elev: #191714;
-
-  /* Inks */
-  --ink-primary: #141210;
-  --ink-secondary: rgba(20, 18, 16, 0.68);
-  --ink-muted: rgba(20, 18, 16, 0.46);
-  --ink-line: rgba(20, 18, 16, 0.14);
-
-  --light-primary: #f4f1ea;
-  --light-secondary: rgba(244, 241, 234, 0.72);
-  --light-muted: rgba(244, 241, 234, 0.48);
-  --light-line: rgba(244, 241, 234, 0.15);
-
-  /* Single restrained studio accent */
-  --accent: #c93b2b;
-  --accent-soft: rgba(201, 59, 43, 0.12);
-
-  /* Active theme bridge */
-  --background: var(--bg-ivory);
-  --foreground: var(--ink-primary);
-  --primary: var(--ink-primary);
-  --primary-foreground: var(--bg-ivory);
-  --ring: var(--accent);
-  --radius: 9999px;
-
-  /* Fluid Editorial Type Scale */
-  --text-display: clamp(2.8rem, 6.2vw, 6.4rem);
-  --text-heading: clamp(2rem, 4.2vw, 4.2rem);
-  --text-lead: clamp(1.15rem, 1.8vw, 1.6rem);
-  --text-body: clamp(0.95rem, 1.05vw, 1.05rem);
-  --text-micro: 0.72rem;
+  --bg: #ffffff;
+  --ink: #111113;
+  --ink-muted: rgba(17, 17, 19, 0.52);
+  --line: rgba(17, 17, 19, 0.12);
+  --accent: #e11d48;
+  --background: var(--bg);
+  --foreground: var(--ink);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-serif: var(--font-instrument-serif);
   --font-sans: var(--font-space-grotesk);
   --font-mono: var(--font-geist-mono);
 }
 
-/* ─── Base & Continuous Scroll ──────────────────────────── */
 html {
-  background: var(--bg-ivory);
-  color: var(--ink-primary);
-  scroll-behavior: auto;
+  background: var(--bg);
+  color: var(--ink);
   overflow-x: clip;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -63,25 +31,13 @@ html::-webkit-scrollbar {
 
 body {
   min-height: 100%;
-  background: var(--bg-ivory);
-  color: var(--ink-primary);
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-space-grotesk), system-ui, sans-serif;
   overflow-x: clip;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Keep Instrument Serif at pure 400 weight (no faux bold) */
-.font-editorial {
-  font-family: var(--font-instrument-serif), Georgia, serif;
-  font-weight: 400;
-}
-
-.font-mono-tech {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-}
-
-/* Lenis smooth scroll helpers */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -97,18 +53,5 @@ html.lenis body {
 
 ::selection {
   background: var(--accent);
-  color: var(--bg-ivory);
-}
-
-@keyframes eqPulse {
-  0%, 100% { transform: scaleY(0.32); }
-  50% { transform: scaleY(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+  color: #ffffff;
 }

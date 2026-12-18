@@ -1,0 +1,341 @@
+.wrapper {
+  position: relative;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* ── WORKS ── */
+.worksSection {
+  height: 165vh;
+  position: relative;
+}
+
+.worksSticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  padding: 84px clamp(16px, 3vw, 38px) 60px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+}
+
+.leftTag {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+  max-width: 210px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(17, 17, 19, 0.08);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.microLabel {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(17, 17, 19, 0.45);
+}
+
+.techPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.techPills span {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  padding: 3px 7px;
+  border: 1px solid rgba(17, 17, 19, 0.16);
+  background: rgba(255, 255, 255, 0.86);
+  border-radius: 3px;
+  color: #111113;
+}
+
+.roleTag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+  color: rgba(17, 17, 19, 0.72);
+  margin-top: 4px;
+}
+
+.rightFilter {
+  grid-column: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  pointer-events: auto;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(17, 17, 19, 0.08);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.filterBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 3px 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(17, 17, 19, 0.42);
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.filterBtn:hover {
+  color: #111113;
+}
+
+.tri {
+  opacity: 0;
+  color: #e11d48;
+  transition: opacity 0.18s ease;
+}
+
+.filterActive {
+  color: #111113;
+}
+
+.filterActive .tri {
+  opacity: 1;
+}
+
+.hoverPill {
+  position: absolute;
+  left: 50%;
+  bottom: 58px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 17, 19, 0.16);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  color: #111113;
+  font-size: 0.76rem;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+  white-space: nowrap;
+}
+
+.hIdx {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.66rem;
+  color: #e11d48;
+  font-weight: 700;
+}
+
+.hUrl {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.66rem;
+  color: rgba(17, 17, 19, 0.56);
+}
+
+.mobileLinks {
+  display: none;
+}
+
+/* ── ABOUT & CONTACT (Flanking the white-clay avatar just like 6g-studio.com) ── */
+.aboutSection,
+.contactSection {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 96px clamp(18px, 4vw, 56px) 76px;
+}
+
+.split {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(180px, 0.72fr) minmax(240px, 0.9fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+}
+
+.splitLeft,
+.splitRight {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  pointer-events: auto;
+}
+
+.splitRight {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.aboutBio {
+  font-size: clamp(0.84rem, 1.08vw, 0.98rem);
+  font-weight: 700;
+  line-height: 1.56;
+  letter-spacing: 0.015em;
+  color: #111113;
+}
+
+.listGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cleanList,
+.linkList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #111113;
+}
+
+.linkList a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.linkList a:hover {
+  color: #e11d48;
+}
+
+.trackRow {
+  color: #e11d48 !important;
+}
+
+.contactTitle {
+  font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: #111113;
+}
+
+.contactBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.primaryAction,
+.ghostAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.18s ease;
+}
+
+.primaryAction {
+  background: #111113;
+  color: #ffffff;
+  border: 1px solid #111113;
+}
+
+.ghostAction {
+  background: rgba(255, 255, 255, 0.85);
+  color: #111113;
+  border: 1px solid rgba(17, 17, 19, 0.22);
+}
+
+.primaryAction:hover,
+.ghostAction:hover {
+  transform: translateY(-1px);
+}
+
+.emailTxt {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.72rem;
+  color: rgba(17, 17, 19, 0.62);
+}
+
+@media (max-width: 900px) {
+  .worksSticky {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
+    padding: 76px 16px 56px;
+  }
+  .leftTag {
+    display: none;
+  }
+  .rightFilter {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+    border: none;
+    gap: 10px 14px;
+  }
+  .mobileLinks {
+    grid-row: 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .mobileChip {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(17, 17, 19, 0.16);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #111113;
+    cursor: pointer;
+  }
+  .split {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .splitSpacer {
+    display: none;
+  }
+  .splitRight {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .aboutSection,
+  .contactSection {
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(4px);
+  }
+}

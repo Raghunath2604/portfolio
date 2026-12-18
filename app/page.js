@@ -1,58 +1,34 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Lenis from 'lenis'
-import { ScrollTrigger } from '@/lib/gsap'
 import profile from '@/data/profile.json'
-import StudioHud from '@/components/ui/StudioHud'
-import WorksOverlay from '@/components/sections/WorksOverlay'
-import ArchiveIndex from '@/components/sections/ArchiveIndex'
-import AboutSection from '@/components/sections/AboutSection'
-import ContactSection from '@/components/sections/ContactSection'
-import ProjectModal from '@/components/sections/ProjectModal'
-import CredentialsDrawer from '@/components/sections/CredentialsDrawer'
+import StudioBar from '@/components/ui/StudioBar'
+import StudioStage from '@/components/sections/StudioStage'
+import CaseModal from '@/components/sections/CaseModal'
 
-const PortfolioCanvas = dynamic(() => import('@/components/three/PortfolioCanvas'), { ssr: false })
-
-let cachedWebGL = null
-function subscribeNoop() {
-  return () => {}
-}
-function detectWebGLSnapshot() {
-  if (cachedWebGL !== null) return cachedWebGL
-  try {
-    const c = document.createElement('canvas')
-    cachedWebGL = Boolean(c.getContext('webgl2') || c.getContext('webgl'))
-  } catch {
-    cachedWebGL = false
-  }
-  return cachedWebGL
-}
-function detectWebGLServerSnapshot() {
-  return true
-}
+const StudioRoomCanvas = dynamic(() => import('@/components/three/StudioRoomCanvas'), { ssr: false })
 
 export default function Home() {
   const lenisRef = useRef(null)
   const scrollProgressRef = useRef(0)
   const scrollVelocityRef = useRef(0)
 
-  const hasWebGL = useSyncExternalStore(
-    subscribeNoop,
-    detectWebGLSnapshot,
-    detectWebGLServerSnapshot
-  )
   const [activeCategory, setActiveCategory] = useState('ALL')
   const [zeroGravity, setZeroGravity] = useState(false)
   const [hoveredProject, setHoveredProject] = useState(null)
   const [selectedProject, setSelectedProject] = useState(null)
-  const [credentialsOpen, setCredentialsOpen] = useState(false)
-  const [scrollPct, setScrollPct] = useState(0)
-  const [activeSection, setActiveSection] = useState('works')
-  const [isDarkSurface, setIsDarkSurface] = useState(false)
+  const [activeView, setActiveView] = useState('works')
 
-  const projects = useMemo(() => profile.projects, [])
+  const liveProjects = useMemo(
+    () => profile.projects.filter((p) => !p.link.includes('github.com')),
+    []
+  )
+  const repoProjects = useMemo(
+    () => profile.projects.filter((p) => p.link.includes('github.com')),
+    []
+  )
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -63,51 +39,43 @@ export default function Home() {
     })
     lenisRef.current = lenis
 
-    const updateScrollState = () => {
+    const updateScroll = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
       const p = Math.max(0, Math.min(1, window.scrollY / maxScroll))
       scrollProgressRef.current = p
-      setScrollPct(p)
 
       const contactEl = document.getElementById('contact')
       const aboutEl = document.getElementById('about')
       const mid = window.innerHeight * 0.45
 
       if (contactEl && contactEl.getBoundingClientRect().top <= mid) {
-        setActiveSection('contact')
-        setIsDarkSurface(true)
+        setActiveView('contact')
       } else if (aboutEl && aboutEl.getBoundingClientRect().top <= mid) {
-        setActiveSection('about')
-        setIsDarkSurface(false)
+        setActiveView('about')
       } else {
-        setActiveSection('works')
-        setIsDarkSurface(false)
+        setActiveView('works')
       }
     }
 
-    let lastY = window.scrollY
     lenis.on('scroll', (e) => {
-      const dy = (e?.velocity ?? (window.scrollY - lastY) * 0.12)
-      lastY = window.scrollY
-      scrollVelocityRef.current = Math.max(-1.8, Math.min(1.8, dy * 0.09))
-      ScrollTrigger.update()
-      updateScrollState()
+      const v = typeof e?.velocity === 'number' ? e.velocity : 0
+      scrollVelocityRef.current = Math.max(-1.4, Math.min(1.4, v * 0.06))
+      updateScroll()
     })
 
     let rafId = 0
-    const onFrame = (time) => {
-      // Smoothly decay shader scroll velocity back to 0 when resting
+    const frame = (t) => {
       scrollVelocityRef.current *= 0.88
-      lenis.raf(time)
-      rafId = requestAnimationFrame(onFrame)
+      lenis.raf(t)
+      rafId = requestAnimationFrame(frame)
     }
-    rafId = requestAnimationFrame(onFrame)
-    window.addEventListener('resize', updateScrollState)
-    updateScrollState()
+    rafId = requestAnimationFrame(frame)
+    window.addEventListener('resize', updateScroll)
+    updateScroll()
 
     return () => {
       cancelAnimationFrame(rafId)
-      window.removeEventListener('resize', updateScrollState)
+      window.removeEventListener('resize', updateScroll)
       lenis.destroy()
       lenisRef.current = null
     }
@@ -116,88 +84,68 @@ export default function Home() {
   useEffect(() => {
     const lenis = lenisRef.current
     if (!lenis) return
-    if (selectedProject || credentialsOpen) lenis.stop()
+    if (selectedProject) lenis.stop()
     else lenis.start()
-  }, [selectedProject, credentialsOpen])
+  }, [selectedProject])
 
-  const handleNavigate = useCallback((sectionId) => {
+  const handleNavigate = useCallback((id) => {
     setSelectedProject(null)
-    setCredentialsOpen(false)
-    const target = document.getElementById(sectionId)
+    const target = document.getElementById(id)
     if (!target) return
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { duration: 1.15 })
-    } else {
-      target.scrollIntoView({ behavior: 'smooth' })
-    }
+    if (lenisRef.current) lenisRef.current.scrollTo(target, { duration: 1.05 })
+    else target.scrollIntoView({ behavior: 'smooth' })
   }, [])
 
-  const handlePrevProject = useCallback(() => {
+  const handlePrev = useCallback(() => {
     setSelectedProject((curr) => {
       if (!curr) return null
-      const idx = projects.findIndex((p) => p.id === curr.id)
-      return projects[(idx - 1 + projects.length) % projects.length]
+      const i = liveProjects.findIndex((p) => p.id === curr.id)
+      return liveProjects[(i - 1 + liveProjects.length) % liveProjects.length]
     })
-  }, [projects])
+  }, [liveProjects])
 
-  const handleNextProject = useCallback(() => {
+  const handleNext = useCallback(() => {
     setSelectedProject((curr) => {
       if (!curr) return null
-      const idx = projects.findIndex((p) => p.id === curr.id)
-      return projects[(idx + 1) % projects.length]
+      const i = liveProjects.findIndex((p) => p.id === curr.id)
+      return liveProjects[(i + 1) % liveProjects.length]
     })
-  }, [projects])
+  }, [liveProjects])
 
   return (
     <main style={{ position: 'relative', width: '100%', minHeight: '100svh' }}>
-      {hasWebGL && (
-        <PortfolioCanvas
-          projects={projects}
-          activeCategory={activeCategory}
-          zeroGravity={zeroGravity}
-          onSelectProject={setSelectedProject}
-          onHoverProject={setHoveredProject}
-          scrollProgressRef={scrollProgressRef}
-          scrollVelocityRef={scrollVelocityRef}
-        />
-      )}
+      <StudioRoomCanvas
+        projects={liveProjects}
+        activeCategory={activeCategory}
+        zeroGravity={zeroGravity}
+        onSelectProject={setSelectedProject}
+        onHoverProject={setHoveredProject}
+        scrollProgressRef={scrollProgressRef}
+        scrollVelocityRef={scrollVelocityRef}
+      />
 
-      <StudioHud
-        activeSection={activeSection}
-        isDarkSurface={isDarkSurface}
-        scrollPct={scrollPct}
+      <StudioBar
+        activeView={activeView}
         zeroGravity={zeroGravity}
         onToggleZeroGravity={() => setZeroGravity((v) => !v)}
         onNavigate={handleNavigate}
-        onOpenCredentials={() => setCredentialsOpen(true)}
       />
 
-      <WorksOverlay
-        projects={projects}
+      <StudioStage
+        liveProjects={liveProjects}
+        repoProjects={repoProjects}
         activeCategory={activeCategory}
         onSelectCategory={setActiveCategory}
         hoveredProject={hoveredProject}
         onSelectProject={setSelectedProject}
-        hasWebGL={hasWebGL}
       />
 
-      <ArchiveIndex onSelectProject={setSelectedProject} />
-
-      <AboutSection onOpenCredentials={() => setCredentialsOpen(true)} />
-
-      <ContactSection />
-
-      <ProjectModal
+      <CaseModal
         project={selectedProject}
-        total={projects.length}
+        total={liveProjects.length}
         onClose={() => setSelectedProject(null)}
-        onPrev={handlePrevProject}
-        onNext={handleNextProject}
-      />
-
-      <CredentialsDrawer
-        open={credentialsOpen}
-        onClose={() => setCredentialsOpen(false)}
+        onPrev={handlePrev}
+        onNext={handleNext}
       />
     </main>
   )

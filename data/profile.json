@@ -23,9 +23,9 @@
   "thesis": "More than models in notebooks — infrastructure built to hold under real traffic.",
   "stats": [
     { "value": "< 8 MB", "label": "Static Go Edge Daemon" },
-    { "value": "654k+", "label": "Real AMFI NAVs Indexed" },
-    { "value": "87.9%", "label": "Test Coverage on ReviewPilot" },
-    { "value": "59 / 59", "label": "RL Benchmark Tests Passing" }
+    { "value": "294 ms", "label": "Measured OTA Rollback" },
+    { "value": "166", "label": "Live AMFI Schemes" },
+    { "value": "59 / 59", "label": "RL Suite Tests Passing" }
   ],
   "skills": [
     {
@@ -106,7 +106,7 @@
       "link": "https://github.com/Raghunath2604/cv-inference-k8s",
       "linkLabel": "GitHub Repo",
       "repo": "https://github.com/Raghunath2604/cv-inference-k8s",
-      "image": "/assets/project-2.png",
+      "image": "",
       "palette": "dark",
       "metrics": [
         { "label": "Validation Acc", "value": "93.4%" },
@@ -190,7 +190,7 @@
       "link": "https://github.com/Raghunath2604/txn-feature-pipeline",
       "linkLabel": "GitHub Repo",
       "repo": "https://github.com/Raghunath2604/txn-feature-pipeline",
-      "image": "/assets/project-3.png",
+      "image": "",
       "palette": "dark",
       "metrics": [
         { "label": "ROC-AUC", "value": "0.911" },
@@ -211,7 +211,7 @@
       "link": "https://github.com/Raghunath2604/ticket-classification-mlops",
       "linkLabel": "GitHub Repo",
       "repo": "https://github.com/Raghunath2604/ticket-classification-mlops",
-      "image": "/assets/project-1.png",
+      "image": "",
       "palette": "light",
       "metrics": [
         { "label": "Val Accuracy", "value": "91.8%" },
