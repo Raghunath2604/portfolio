@@ -3,12 +3,13 @@
 :root {
   --bg: #ffffff;
   --ink: #111113;
-  --ink-muted: rgba(17, 17, 19, 0.52);
+  --ink-muted: rgba(17, 17, 19, 0.56);
   --line: rgba(17, 17, 19, 0.12);
   --accent: #e11d48;
+  --accent-soft: rgba(225, 29, 72, 0.12);
   --panel-bg: rgba(255, 255, 255, 0.94);
   --panel-border: rgba(17, 17, 19, 0.10);
-  --pill-bg: rgba(255, 255, 255, 0.84);
+  --pill-bg: rgba(255, 255, 255, 0.86);
   --modal-backdrop: rgba(255, 255, 255, 0.72);
   --modal-bg: #ffffff;
   --tag-bg: #f4f4f6;
@@ -24,7 +25,8 @@
   --ink-muted: rgba(244, 244, 248, 0.58);
   --line: rgba(255, 255, 255, 0.14);
   --accent: #e11d48;
-  --panel-bg: rgba(16, 16, 22, 0.78);
+  --accent-soft: rgba(225, 29, 72, 0.18);
+  --panel-bg: rgba(16, 16, 22, 0.82);
   --panel-border: rgba(255, 255, 255, 0.14);
   --pill-bg: rgba(255, 255, 255, 0.08);
   --modal-backdrop: rgba(7, 7, 11, 0.78);
@@ -32,6 +34,23 @@
   --tag-bg: rgba(255, 255, 255, 0.08);
   --tag-ink: #e4e4ec;
   --cursor-ring: rgba(244, 244, 248, 0.44);
+}
+
+:root[data-theme='stars'] {
+  --bg: #06050c;
+  --ink: #f8f5ec;
+  --ink-muted: rgba(248, 245, 236, 0.62);
+  --line: rgba(245, 158, 11, 0.22);
+  --accent: #f59e0b;
+  --accent-soft: rgba(245, 158, 11, 0.16);
+  --panel-bg: rgba(14, 13, 22, 0.84);
+  --panel-border: rgba(245, 158, 11, 0.24);
+  --pill-bg: rgba(245, 158, 11, 0.10);
+  --modal-backdrop: rgba(5, 5, 10, 0.82);
+  --modal-bg: #0c0c15;
+  --tag-bg: rgba(245, 158, 11, 0.14);
+  --tag-ink: #fde68a;
+  --cursor-ring: rgba(245, 158, 11, 0.56);
 }
 
 @theme inline {
@@ -78,7 +97,7 @@ html.lenis body {
 }
 
 ::selection {
-  background: var(--accent);
+  background: #e11d48;
   color: #ffffff;
 }
 
@@ -88,7 +107,7 @@ html.lenis body {
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, #e11d48 0%, #fb7185 100%);
+  background: linear-gradient(90deg, #e11d48 0%, var(--accent) 100%);
   transform-origin: left center;
   transform: scaleX(0);
   z-index: 80;

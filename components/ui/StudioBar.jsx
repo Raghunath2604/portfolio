@@ -1,10 +1,25 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { FiDisc, FiMoon, FiSun } from 'react-icons/fi'
+import { FiDisc, FiMoon, FiStar, FiSun } from 'react-icons/fi'
 import { ambientAudio } from '@/lib/ambientAudio'
 import profile from '@/data/profile.json'
 import styles from '@/styles/ui/StudioBar.module.css'
+
+const VIEWS = ['works', 'systems', 'about', 'contact']
+
+const GUIDE_STOP = {
+  works: { step: '01', next: 'systems', cue: 'SPATIAL ORBIT · 5 LIVE APPS' },
+  systems: { step: '02', next: 'about', cue: '3D GUIDE · EXPERIENCE & 8 SYSTEMS' },
+  about: { step: '03', next: 'contact', cue: 'CLAY STUDY · STACK & METRICS' },
+  contact: { step: '04', next: 'works', cue: 'READY · OPEN FOR ROLES' },
+}
+
+const THEME_META = {
+  stars: { label: 'STARS', title: 'All The Stars Cosmic Theme (click to switch to Studio White)' },
+  studio: { label: 'STUDIO', title: 'Studio Light Mode (click to switch to Noir)' },
+  noir: { label: 'NOIR', title: 'Noir Crimson Mode (click to switch to All The Stars)' },
+}
 
 function getIST() {
   return new Date().toLocaleTimeString('en-US', {
@@ -22,7 +37,7 @@ export default function StudioBar({
   soundOn,
   playerOpen,
   onToggleZeroGravity,
-  onToggleTheme,
+  onCycleTheme,
   onToggleSound,
   onTogglePlayer,
   onNavigate,
@@ -55,6 +70,9 @@ export default function StudioBar({
     return () => cancelAnimationFrame(raf)
   }, [soundOn])
 
+  const meta = THEME_META[themeMode] || THEME_META.stars
+  const stop = GUIDE_STOP[activeView] || GUIDE_STOP.works
+
   return (
     <>
       <header className={styles.header}>
@@ -79,7 +97,7 @@ export default function StudioBar({
         </div>
 
         <nav className={styles.nav} aria-label="Main navigation">
-          {['works', 'about', 'contact'].map((view) => (
+          {VIEWS.map((view) => (
             <button
               key={view}
               type="button"
@@ -94,12 +112,13 @@ export default function StudioBar({
         <div className={styles.right}>
           <button
             type="button"
-            onClick={onToggleTheme}
+            onClick={onCycleTheme}
             className={styles.modeBtn}
-            aria-label={themeMode === 'noir' ? 'Switch to light studio mode' : 'Switch to noir dark mode'}
-            title={themeMode === 'noir' ? 'Light Studio Mode' : 'Noir Midnight Mode'}
+            aria-label={meta.title}
+            title={meta.title}
           >
-            {themeMode === 'noir' ? <FiSun size={13} /> : <FiMoon size={13} />}
+            {themeMode === 'stars' ? <FiStar size={12} /> : themeMode === 'studio' ? <FiSun size={12} /> : <FiMoon size={12} />}
+            <span>{meta.label}</span>
           </button>
 
           <button
@@ -107,10 +126,10 @@ export default function StudioBar({
             onClick={onTogglePlayer}
             className={`${styles.trackBtn} ${playerOpen ? styles.trackBtnOn : ''}`}
             aria-expanded={playerOpen}
-            title="Open official Timeless Spotify player & 118 BPM reactive beat"
+            title="Play Kendrick Lamar & SZA — All The Stars on Spotify + 98 BPM Beat"
           >
             <FiDisc size={12} className={playerOpen || soundOn ? styles.spin : ''} />
-            <span>TIMELESS</span>
+            <span>ALL THE STARS</span>
           </button>
 
           <button
@@ -118,7 +137,7 @@ export default function StudioBar({
             onClick={onToggleSound}
             className={styles.soundBtn}
             aria-pressed={soundOn}
-            title="Toggle original 118 BPM audio-reactive nocturnal synth beat"
+            title="Toggle original 98 BPM audio-reactive synth beat"
           >
             <span className={styles.soundLabel}>{soundOn ? 'BEAT ON' : 'PLAY BEAT'}</span>
             <span className={styles.eq} aria-hidden="true">
@@ -137,9 +156,16 @@ export default function StudioBar({
       <footer className={styles.footer}>
         <span className={styles.copy}>{`2026 © ${profile.name.full.toUpperCase()}`}</span>
 
-        <span className={styles.hint}>
-          {activeView === 'works' ? 'DRAG TO ORBIT · SCROLL TO MORPH · CLICK ANY SITE' : 'SCROLL OR USE TOP NAV'}
-        </span>
+        <button
+          type="button"
+          className={styles.guideTourBtn}
+          onClick={() => onNavigate(stop.next)}
+          title={`Guided tour: jump to ${stop.next.toUpperCase()}`}
+        >
+          <span className={styles.guideDot} aria-hidden="true" />
+          <span>{`GUIDE ${stop.step} · ${stop.cue}`}</span>
+          <span className={styles.guideNext}>{`NEXT: ${stop.next.toUpperCase()} →`}</span>
+        </button>
 
         <button
           type="button"

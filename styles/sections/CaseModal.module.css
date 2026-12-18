@@ -109,6 +109,100 @@
   height: auto;
 }
 
+.archPanel {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  background: #0d0d13;
+  color: #f4f4f8;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+
+.archBody {
+  flex: 1;
+  padding: clamp(20px, 3vw, 32px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.14), transparent 55%),
+    radial-gradient(circle at 12% 85%, rgba(225, 29, 72, 0.14), transparent 55%),
+    #0d0d13;
+}
+
+.archHead {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #f59e0b;
+}
+
+.archGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.archCard {
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.archCard strong {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+
+.archCard span {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(244, 244, 248, 0.6);
+}
+
+.archStack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.archSub {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  color: rgba(244, 244, 248, 0.52);
+}
+
+.archTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.archTags span {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.64rem;
+  padding: 5px 9px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4f4f8;
+}
+
 .info {
   display: flex;
   flex-direction: column;

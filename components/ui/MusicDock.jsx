@@ -5,8 +5,8 @@ import { FiArrowUpRight, FiMusic, FiPause, FiPlay, FiX } from 'react-icons/fi'
 import { ambientAudio } from '@/lib/ambientAudio'
 import styles from '@/styles/ui/MusicDock.module.css'
 
-const SPOTIFY_EMBED = 'https://open.spotify.com/embed/track/0FIDCNYYjNvPVimz5icugS?utm_source=generator&theme=0'
-const SPOTIFY_LINK = 'https://open.spotify.com/track/0FIDCNYYjNvPVimz5icugS'
+export const SPOTIFY_STARS_EMBED = 'https://open.spotify.com/embed/track/3GCdLUSnKSMJhs4Tj6CV3s?utm_source=generator&theme=0'
+export const SPOTIFY_STARS_LINK = 'https://open.spotify.com/track/3GCdLUSnKSMJhs4Tj6CV3s'
 
 export default function MusicDock({ open, soundOn, onToggleSound, onClose }) {
   const barRefs = useRef([])
@@ -34,23 +34,23 @@ export default function MusicDock({ open, soundOn, onToggleSound, onClose }) {
       <div className={styles.top}>
         <div className={styles.titleRow}>
           <FiMusic size={12} className={styles.icon} />
-          <span>NOW PLAYING · TIMELESS</span>
+          <span>NOW PLAYING · ALL THE STARS</span>
         </div>
         <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close music player">
           <FiX size={14} />
         </button>
       </div>
 
-      {/* Official Spotify embed: plays The Weeknd & Playboi Carti — Timeless legally in-page */}
+      {/* Official Spotify embed: Kendrick Lamar & SZA — All The Stars */}
       <div className={styles.embedWrap}>
         <iframe
-          src={SPOTIFY_EMBED}
+          src={SPOTIFY_STARS_EMBED}
           width="100%"
           height="152"
           frameBorder="0"
           allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
           loading="lazy"
-          title="The Weeknd, Playboi Carti — Timeless on Spotify"
+          title="Kendrick Lamar, SZA — All The Stars on Spotify"
           className={styles.iframe}
         />
       </div>
@@ -58,7 +58,7 @@ export default function MusicDock({ open, soundOn, onToggleSound, onClose }) {
       <div className={styles.synthRow}>
         <button type="button" onClick={onToggleSound} className={`${styles.beatBtn} ${soundOn ? styles.beatOn : ''}`}>
           {soundOn ? <FiPause size={12} /> : <FiPlay size={12} />}
-          <span>{soundOn ? 'PAUSE 118 BPM BEAT' : 'PLAY 118 BPM BEAT'}</span>
+          <span>{soundOn ? 'PAUSE 98 BPM BEAT' : 'PLAY 98 BPM BEAT'}</span>
         </button>
 
         <div className={styles.eq} aria-hidden="true">
@@ -73,8 +73,8 @@ export default function MusicDock({ open, soundOn, onToggleSound, onClose }) {
       </div>
 
       <div className={styles.metaRow}>
-        <span className={styles.note}>Original audio-reactive synth beat + official Spotify preview</span>
-        <a href={SPOTIFY_LINK} target="_blank" rel="noopener noreferrer" className={styles.extLink}>
+        <span className={styles.note}>98 BPM audio-reactive starlight synth + official Spotify preview</span>
+        <a href={SPOTIFY_STARS_LINK} target="_blank" rel="noopener noreferrer" className={styles.extLink}>
           <span>SPOTIFY</span>
           <FiArrowUpRight size={11} />
         </a>

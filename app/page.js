@@ -12,22 +12,25 @@ import StudioStage from '@/components/sections/StudioStage'
 import CaseModal from '@/components/sections/CaseModal'
 
 const StudioRoomCanvas = dynamic(() => import('@/components/three/StudioRoomCanvas'), { ssr: false })
+const THEME_CYCLE = ['stars', 'studio', 'noir']
 
 export default function Home() {
   const lenisRef = useRef(null)
   const scrollProgressRef = useRef(0)
   const scrollVelocityRef = useRef(0)
+  const sectionWeightsRef = useRef({ works: 1, systems: 0, about: 0, contact: 0 })
   const progressBarRef = useRef(null)
 
   const [activeCategory, setActiveCategory] = useState('ALL')
   const [zeroGravity, setZeroGravity] = useState(false)
-  const [themeMode, setThemeMode] = useState('studio') // 'studio' | 'noir'
+  const [themeMode, setThemeMode] = useState('stars')
   const [hoveredProject, setHoveredProject] = useState(null)
   const [selectedProject, setSelectedProject] = useState(null)
   const [activeView, setActiveView] = useState('works')
   const [soundOn, setSoundOn] = useState(false)
   const [playerOpen, setPlayerOpen] = useState(false)
 
+  const allProjects = useMemo(() => profile.projects, [])
   const liveProjects = useMemo(
     () => profile.projects.filter((p) => !p.link.includes('github.com')),
     []
@@ -54,22 +57,42 @@ export default function Home() {
     })
     lenisRef.current = lenis
 
+    const overlapRatio = (el, vh) => {
+      if (!el) return 0
+      const r = el.getBoundingClientRect()
+      const vis = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0))
+      return Math.min(1, vis / Math.max(1, vh))
+    }
+
     const updateScroll = () => {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+      const vh = window.innerHeight || 900
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh)
       const p = Math.max(0, Math.min(1, window.scrollY / maxScroll))
       scrollProgressRef.current = p
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`
       }
 
-      const contactEl = document.getElementById('contact')
-      const aboutEl = document.getElementById('about')
-      const mid = window.innerHeight * 0.45
+      const wEl = document.getElementById('works')
+      const sEl = document.getElementById('systems')
+      const aEl = document.getElementById('about')
+      const cEl = document.getElementById('contact')
 
-      if (contactEl && contactEl.getBoundingClientRect().top <= mid) {
+      const weights = {
+        works: overlapRatio(wEl, vh),
+        systems: overlapRatio(sEl, vh),
+        about: overlapRatio(aEl, vh),
+        contact: overlapRatio(cEl, vh),
+      }
+      sectionWeightsRef.current = weights
+
+      const mid = vh * 0.48
+      if (cEl && cEl.getBoundingClientRect().top <= mid) {
         setActiveView('contact')
-      } else if (aboutEl && aboutEl.getBoundingClientRect().top <= mid) {
+      } else if (aEl && aEl.getBoundingClientRect().top <= mid) {
         setActiveView('about')
+      } else if (sEl && sEl.getBoundingClientRect().top <= mid) {
+        setActiveView('systems')
       } else {
         setActiveView('works')
       }
@@ -110,10 +133,13 @@ export default function Home() {
     await ambientAudio.toggle()
   }, [])
 
+  const handleCycleTheme = useCallback(() => {
+    setThemeMode((curr) => THEME_CYCLE[(THEME_CYCLE.indexOf(curr) + 1) % THEME_CYCLE.length])
+  }, [])
+
   const handleTogglePlayer = useCallback(() => {
     setPlayerOpen((prev) => {
       const next = !prev
-      // Avoid audio clash when opening Spotify embed
       if (next && ambientAudio.playing) ambientAudio.stop()
       return next
     })
@@ -130,18 +156,18 @@ export default function Home() {
   const handlePrev = useCallback(() => {
     setSelectedProject((curr) => {
       if (!curr) return null
-      const i = liveProjects.findIndex((p) => p.id === curr.id)
-      return liveProjects[(i - 1 + liveProjects.length) % liveProjects.length]
+      const i = allProjects.findIndex((p) => p.id === curr.id)
+      return allProjects[(i - 1 + allProjects.length) % allProjects.length]
     })
-  }, [liveProjects])
+  }, [allProjects])
 
   const handleNext = useCallback(() => {
     setSelectedProject((curr) => {
       if (!curr) return null
-      const i = liveProjects.findIndex((p) => p.id === curr.id)
-      return liveProjects[(i + 1) % liveProjects.length]
+      const i = allProjects.findIndex((p) => p.id === curr.id)
+      return allProjects[(i + 1) % allProjects.length]
     })
-  }, [liveProjects])
+  }, [allProjects])
 
   return (
     <main style={{ position: 'relative', width: '100%', minHeight: '100svh' }}>
@@ -157,6 +183,7 @@ export default function Home() {
         onHoverProject={setHoveredProject}
         scrollProgressRef={scrollProgressRef}
         scrollVelocityRef={scrollVelocityRef}
+        sectionWeightsRef={sectionWeightsRef}
       />
 
       <StudioBar
@@ -166,7 +193,7 @@ export default function Home() {
         soundOn={soundOn}
         playerOpen={playerOpen}
         onToggleZeroGravity={() => setZeroGravity((v) => !v)}
-        onToggleTheme={() => setThemeMode((m) => (m === 'studio' ? 'noir' : 'studio'))}
+        onCycleTheme={handleCycleTheme}
         onToggleSound={handleToggleSound}
         onTogglePlayer={handleTogglePlayer}
         onNavigate={handleNavigate}
@@ -182,6 +209,7 @@ export default function Home() {
       <StudioStage
         liveProjects={liveProjects}
         repoProjects={repoProjects}
+        allProjects={allProjects}
         activeCategory={activeCategory}
         onSelectCategory={setActiveCategory}
         hoveredProject={hoveredProject}
@@ -191,7 +219,7 @@ export default function Home() {
 
       <CaseModal
         project={selectedProject}
-        total={liveProjects.length}
+        total={allProjects.length}
         onClose={() => setSelectedProject(null)}
         onPrev={handlePrev}
         onNext={handleNext}
