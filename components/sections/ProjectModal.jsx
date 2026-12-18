@@ -64,9 +64,9 @@ export default function ProjectModal({ project, total, onClose, onPrev, onNext }
             <div className={styles.plateWrap}>
               <Image
                 src={project.image}
-                alt={`${project.title} architecture and telemetry board`}
-                width={1600}
-                height={1000}
+                alt={`${project.title} live website capture`}
+                width={1440}
+                height={900}
                 className={styles.plateImg}
                 priority
               />

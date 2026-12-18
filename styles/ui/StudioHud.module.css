@@ -1,3 +1,15 @@
+.progressBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 55;
+  background: var(--accent);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
 .header {
   position: fixed;
   top: 0;
@@ -79,7 +91,19 @@
 .nav {
   display: flex;
   align-items: center;
-  gap: clamp(14px, 2vw, 28px);
+  gap: clamp(14px, 2vw, 26px);
+  padding: 7px 20px;
+  border-radius: 999px;
+  background: rgba(244, 241, 234, 0.72);
+  border: 1px solid rgba(20, 18, 16, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: background 0.4s ease, border-color 0.4s ease;
+}
+
+.dark .nav {
+  background: rgba(17, 16, 14, 0.62);
+  border-color: rgba(244, 241, 234, 0.16);
 }
 
 .navBtn {
@@ -250,16 +274,17 @@
 
 @media (max-width: 640px) {
   .header {
-    padding: 14px 16px;
+    padding: 12px 14px;
   }
 
   .nav {
-    gap: 12px;
+    gap: 10px;
+    padding: 5px 12px;
   }
 
   .navBtn {
-    font-size: 0.62rem;
-    letter-spacing: 0.08em;
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
   }
 
   .soundBtn span:first-child {

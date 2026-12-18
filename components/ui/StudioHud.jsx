@@ -42,6 +42,11 @@ export default function StudioHud({
 
   return (
     <>
+      <div
+        className={styles.progressBar}
+        aria-hidden="true"
+        style={{ transform: `scaleX(${Math.max(0.01, Math.min(1, scrollPct))})` }}
+      />
       <header className={`${styles.header} ${isDarkSurface ? styles.dark : ''}`}>
         <div className={styles.leftGroup}>
           <button

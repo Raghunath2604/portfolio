@@ -7,6 +7,7 @@ import { ScrollTrigger } from '@/lib/gsap'
 import profile from '@/data/profile.json'
 import StudioHud from '@/components/ui/StudioHud'
 import WorksOverlay from '@/components/sections/WorksOverlay'
+import ArchiveIndex from '@/components/sections/ArchiveIndex'
 import AboutSection from '@/components/sections/AboutSection'
 import ContactSection from '@/components/sections/ContactSection'
 import ProjectModal from '@/components/sections/ProjectModal'
@@ -35,6 +36,7 @@ function detectWebGLServerSnapshot() {
 export default function Home() {
   const lenisRef = useRef(null)
   const scrollProgressRef = useRef(0)
+  const scrollVelocityRef = useRef(0)
 
   const hasWebGL = useSyncExternalStore(
     subscribeNoop,
@@ -83,13 +85,19 @@ export default function Home() {
       }
     }
 
-    lenis.on('scroll', () => {
+    let lastY = window.scrollY
+    lenis.on('scroll', (e) => {
+      const dy = (e?.velocity ?? (window.scrollY - lastY) * 0.12)
+      lastY = window.scrollY
+      scrollVelocityRef.current = Math.max(-1.8, Math.min(1.8, dy * 0.09))
       ScrollTrigger.update()
       updateScrollState()
     })
 
     let rafId = 0
     const onFrame = (time) => {
+      // Smoothly decay shader scroll velocity back to 0 when resting
+      scrollVelocityRef.current *= 0.88
       lenis.raf(time)
       rafId = requestAnimationFrame(onFrame)
     }
@@ -105,7 +113,6 @@ export default function Home() {
     }
   }, [])
 
-  // Pause Lenis scroll smoothly while modal or drawer is open
   useEffect(() => {
     const lenis = lenisRef.current
     if (!lenis) return
@@ -151,6 +158,7 @@ export default function Home() {
           onSelectProject={setSelectedProject}
           onHoverProject={setHoveredProject}
           scrollProgressRef={scrollProgressRef}
+          scrollVelocityRef={scrollVelocityRef}
         />
       )}
 
@@ -172,6 +180,8 @@ export default function Home() {
         onSelectProject={setSelectedProject}
         hasWebGL={hasWebGL}
       />
+
+      <ArchiveIndex onSelectProject={setSelectedProject} />
 
       <AboutSection onOpenCredentials={() => setCredentialsOpen(true)} />
 

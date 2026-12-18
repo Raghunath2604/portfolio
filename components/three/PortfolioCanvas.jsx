@@ -17,6 +17,7 @@ const GRID_FRAG = `
   uniform float uTime;
   uniform float uDark;
   uniform float uScroll;
+  uniform float uVelocity;
   uniform vec2 uAspect;
   uniform vec2 uMouse;
   varying vec2 vUv;
@@ -31,11 +32,13 @@ const GRID_FRAG = `
     vec2 uv = (vUv - 0.5) * 2.0;
     vec2 p = uv * uAspect;
 
-    // Subtle curved architectural barrel warp (6g-studio spatial studio feel)
+    // Subtle curved architectural barrel warp + Scrollite velocity fluid ripple
     float r2 = dot(uv, uv);
     vec2 warped = p * (1.0 + r2 * 0.16);
     warped += uMouse * 0.04;
     warped.y += uScroll * 0.55;
+    float ripple = sin(warped.y * 2.6 + uScroll * 9.0) * uVelocity * 0.085;
+    warped.x += ripple * (0.4 + 0.6 * abs(uv.y));
 
     // Base warm paper (#F4F1EA) ↔ archival ink (#11100E)
     vec3 ivory = vec3(0.957, 0.945, 0.918);
@@ -53,8 +56,12 @@ const GRID_FRAG = `
     vec3 lineColLight = vec3(0.078, 0.071, 0.063);
     vec3 lineColDark = vec3(0.957, 0.945, 0.918);
     vec3 lineCol = mix(lineColLight, lineColDark, uDark);
-    float lineAlpha = mix(0.075, 0.045, uDark) * fade;
+    float lineAlpha = mix(0.075, 0.048, uDark) * fade;
     bg = mix(bg, lineCol, lines * lineAlpha);
+
+    // Soft atmospheric scroll ribbon glow (Scrollite subtle vermilion/warm horizon)
+    float aurora = smoothstep(0.65, 0.0, abs(uv.y + sin(uv.x * 1.6 + uTime * 0.25 + uScroll * 3.0) * 0.28));
+    bg += mix(vec3(0.788, 0.231, 0.169), vec3(0.94, 0.88, 0.78), 0.7) * aurora * (0.018 + abs(uVelocity) * 0.035) * (1.0 - uDark * 0.3);
 
     // Ultra-subtle analog paper grain
     float grain = fract(sin(dot(vUv * (uTime * 0.01 + 1.0) * vec2(12.9898, 78.233), vec2(12.9898, 78.233))) * 43758.5453);
@@ -67,6 +74,7 @@ const GRID_FRAG = `
 const CARD_VERT = `
   uniform float uBend;
   uniform float uHover;
+  uniform float uVelocity;
   varying vec2 vUv;
   varying float vShade;
 
@@ -76,8 +84,12 @@ const CARD_VERT = `
     float nx = pos.x / 1.45;
     float bendAmt = uBend * (1.0 - uHover * 0.85);
     pos.z -= nx * nx * bendAmt;
+    // Scroll-velocity reactive film bow & tilt (Scrollite scroll shader)
+    float vClamp = clamp(uVelocity, -1.6, 1.6);
+    pos.z += sin(uv.y * 3.14159265) * vClamp * 0.22;
+    pos.x += (uv.y - 0.5) * vClamp * 0.06;
     pos.z += uHover * 0.14;
-    vShade = abs(nx) * bendAmt * 0.6;
+    vShade = abs(nx) * bendAmt * 0.55;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
   }
 `
@@ -88,6 +100,7 @@ const CARD_FRAG = `
   uniform float uOpacity;
   uniform float uHover;
   uniform float uActive;
+  uniform float uVelocity;
   uniform vec2 uSize;
   varying vec2 vUv;
   varying float vShade;
@@ -99,19 +112,26 @@ const CARD_FRAG = `
 
   void main() {
     vec2 p = (vUv - 0.5) * uSize;
-    float d = roundedBoxSDF(p, uSize * 0.5 - 0.01, 0.075);
+    float d = roundedBoxSDF(p, uSize * 0.5 - 0.01, 0.065);
     float mask = 1.0 - smoothstep(-0.008, 0.012, d);
     if (mask <= 0.01) discard;
 
-    vec4 tex = texture2D(uMap, vUv);
-    // Gentle desaturation when filtered out, crisp full color when active/hovered
-    float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
-    vec3 col = mix(vec3(lum) * 0.96, tex.rgb, mix(0.28, 1.0, uActive));
-    col -= vec3(vShade * 0.08);
-    // Subtle hairline border ring
-    float border = smoothstep(-0.025, -0.005, d) * (1.0 - smoothstep(-0.005, 0.012, d));
+    // Subtle scroll-velocity chromatic dispersion along Y (zero distortion when still)
+    float shift = clamp(abs(uVelocity) * 0.0065, 0.0, 0.009);
+    float r = texture2D(uMap, clamp(vUv + vec2(0.0, shift), 0.0, 1.0)).r;
+    float g = texture2D(uMap, vUv).g;
+    float b = texture2D(uMap, clamp(vUv - vec2(0.0, shift), 0.0, 1.0)).b;
+    vec3 texRgb = vec3(r, g, b);
+
+    // Gentle desaturation when filtered out, crisp full real website color when active/hovered
+    float lum = dot(texRgb, vec3(0.299, 0.587, 0.114));
+    vec3 col = mix(vec3(lum) * 0.96, texRgb, mix(0.28, 1.0, uActive));
+    col -= vec3(vShade * 0.06);
+
+    // Crisp hairline lens frame border
+    float border = smoothstep(-0.022, -0.004, d) * (1.0 - smoothstep(-0.004, 0.012, d));
     vec3 borderCol = mix(vec3(0.08, 0.07, 0.06), vec3(0.788, 0.231, 0.169), uHover);
-    col = mix(col, borderCol, border * mix(0.25, 0.85, uHover));
+    col = mix(col, borderCol, border * mix(0.32, 0.9, uHover));
 
     gl_FragColor = vec4(col, mask * uOpacity);
   }
@@ -124,6 +144,7 @@ export default function PortfolioCanvas({
   onSelectProject,
   onHoverProject,
   scrollProgressRef,
+  scrollVelocityRef,
 }) {
   const mountRef = useRef(null)
   const categoryRef = useRef(activeCategory)
@@ -178,6 +199,7 @@ export default function PortfolioCanvas({
         uTime: { value: 0 },
         uDark: { value: 0 },
         uScroll: { value: 0 },
+        uVelocity: { value: 0 },
         uAspect: { value: new THREE.Vector2(W / Math.max(1, H), 1) },
         uMouse: { value: new THREE.Vector2(0, 0) },
       },
@@ -305,6 +327,7 @@ export default function PortfolioCanvas({
           uHover: { value: 0 },
           uActive: { value: 1 },
           uOpacity: { value: 1 },
+          uVelocity: { value: 0 },
           uSize: { value: new THREE.Vector2(cardW, cardH) },
         },
       })
@@ -428,9 +451,11 @@ export default function PortfolioCanvas({
       mouseSmooth.y += (pointerNdc.y * 0.5 - mouseSmooth.y) * 0.05
       mouseVel.multiplyScalar(0.92)
 
-      // Update curved grid background
+      // Update curved grid background + Scrollite velocity shader
+      const rawVel = scrollVelocityRef?.current ?? 0
       gridMat.uniforms.uTime.value = t
       gridMat.uniforms.uScroll.value = scrollP
+      gridMat.uniforms.uVelocity.value = rawVel
       gridMat.uniforms.uDark.value = inkBlend
       gridMat.uniforms.uMouse.value.copy(mouseSmooth)
 
@@ -554,6 +579,7 @@ export default function PortfolioCanvas({
         item.mat.uniforms.uOpacity.value = baseOpacity * (1.0 - worksExit)
         item.mat.uniforms.uHover.value = item.hoverAmt
         item.mat.uniforms.uActive.value = item.activeAmt
+        item.mat.uniforms.uVelocity.value = rawVel
         item.mesh.visible = worksExit < 0.985
       })
 
@@ -589,7 +615,7 @@ export default function PortfolioCanvas({
       renderer.dispose()
       if (mount.contains(renderer.domElement)) mount.removeChild(renderer.domElement)
     }
-  }, [projects, scrollProgressRef])
+  }, [projects, scrollProgressRef, scrollVelocityRef])
 
   return (
     <div
