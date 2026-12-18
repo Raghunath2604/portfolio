@@ -1,12 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { FiArrowUpRight } from 'react-icons/fi'
+import { useEffect, useRef, useState } from 'react'
+import { FiDisc, FiMoon, FiSun } from 'react-icons/fi'
 import { ambientAudio } from '@/lib/ambientAudio'
 import profile from '@/data/profile.json'
 import styles from '@/styles/ui/StudioBar.module.css'
-
-const SPOTIFY_TIMELESS = 'https://open.spotify.com/track/0FIDCNYYjNvPVimz5icugS'
 
 function getIST() {
   return new Date().toLocaleTimeString('en-US', {
@@ -20,11 +18,17 @@ function getIST() {
 export default function StudioBar({
   activeView,
   zeroGravity,
+  themeMode,
+  soundOn,
+  playerOpen,
   onToggleZeroGravity,
+  onToggleTheme,
+  onToggleSound,
+  onTogglePlayer,
   onNavigate,
 }) {
   const [time, setTime] = useState('')
-  const [soundOn, setSoundOn] = useState(false)
+  const eqRefs = useRef([])
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setTime(getIST()))
@@ -35,10 +39,21 @@ export default function StudioBar({
     }
   }, [])
 
-  async function handleSound() {
-    const playing = await ambientAudio.toggle()
-    setSoundOn(playing)
-  }
+  useEffect(() => {
+    let raf = 0
+    const pump = () => {
+      const { bars } = ambientAudio.getLevels()
+      const idleWave = [0.34, 0.62, 0.9, 0.54, 0.3]
+      eqRefs.current.forEach((el, i) => {
+        if (!el) return
+        const h = soundOn ? Math.max(0.22, Math.min(1, bars[i] * 1.2 + 0.14)) : idleWave[i]
+        el.style.transform = `scaleY(${h.toFixed(3)})`
+      })
+      raf = requestAnimationFrame(pump)
+    }
+    raf = requestAnimationFrame(pump)
+    return () => cancelAnimationFrame(raf)
+  }, [soundOn])
 
   return (
     <>
@@ -77,25 +92,44 @@ export default function StudioBar({
         </nav>
 
         <div className={styles.right}>
-          <a
-            href={SPOTIFY_TIMELESS}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.trackLink}
-            title="Play The Weeknd & Playboi Carti — Timeless on Spotify"
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className={styles.modeBtn}
+            aria-label={themeMode === 'noir' ? 'Switch to light studio mode' : 'Switch to noir dark mode'}
+            title={themeMode === 'noir' ? 'Light Studio Mode' : 'Noir Midnight Mode'}
           >
-            <span>TIMELESS</span>
-            <FiArrowUpRight size={12} />
-          </a>
+            {themeMode === 'noir' ? <FiSun size={13} /> : <FiMoon size={13} />}
+          </button>
 
           <button
             type="button"
-            onClick={handleSound}
+            onClick={onTogglePlayer}
+            className={`${styles.trackBtn} ${playerOpen ? styles.trackBtnOn : ''}`}
+            aria-expanded={playerOpen}
+            title="Open official Timeless Spotify player & 118 BPM reactive beat"
+          >
+            <FiDisc size={12} className={playerOpen || soundOn ? styles.spin : ''} />
+            <span>TIMELESS</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleSound}
             className={styles.soundBtn}
             aria-pressed={soundOn}
+            title="Toggle original 118 BPM audio-reactive nocturnal synth beat"
           >
-            <span>{soundOn ? 'SOUND ON' : 'SOUND OFF'}</span>
-            <span className={`${styles.line} ${soundOn ? styles.lineOn : ''}`} aria-hidden="true" />
+            <span className={styles.soundLabel}>{soundOn ? 'BEAT ON' : 'PLAY BEAT'}</span>
+            <span className={styles.eq} aria-hidden="true">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <i
+                  key={i}
+                  ref={(el) => { eqRefs.current[i] = el }}
+                  className={`${styles.eqBar} ${soundOn ? styles.eqBarOn : ''}`}
+                />
+              ))}
+            </span>
           </button>
         </div>
       </header>
@@ -104,7 +138,7 @@ export default function StudioBar({
         <span className={styles.copy}>{`2026 © ${profile.name.full.toUpperCase()}`}</span>
 
         <span className={styles.hint}>
-          {activeView === 'works' ? 'SCROLL TO ORBIT · CLICK ANY SITE' : 'SCROLL OR USE TOP NAV'}
+          {activeView === 'works' ? 'DRAG TO ORBIT · SCROLL TO MORPH · CLICK ANY SITE' : 'SCROLL OR USE TOP NAV'}
         </span>
 
         <button

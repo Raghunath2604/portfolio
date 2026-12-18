@@ -6,8 +6,32 @@
   --ink-muted: rgba(17, 17, 19, 0.52);
   --line: rgba(17, 17, 19, 0.12);
   --accent: #e11d48;
+  --panel-bg: rgba(255, 255, 255, 0.94);
+  --panel-border: rgba(17, 17, 19, 0.10);
+  --pill-bg: rgba(255, 255, 255, 0.84);
+  --modal-backdrop: rgba(255, 255, 255, 0.72);
+  --modal-bg: #ffffff;
+  --tag-bg: #f4f4f6;
+  --tag-ink: #27272a;
+  --cursor-ring: rgba(17, 17, 19, 0.36);
   --background: var(--bg);
   --foreground: var(--ink);
+}
+
+:root[data-theme='noir'] {
+  --bg: #07070b;
+  --ink: #f4f4f8;
+  --ink-muted: rgba(244, 244, 248, 0.58);
+  --line: rgba(255, 255, 255, 0.14);
+  --accent: #e11d48;
+  --panel-bg: rgba(16, 16, 22, 0.78);
+  --panel-border: rgba(255, 255, 255, 0.14);
+  --pill-bg: rgba(255, 255, 255, 0.08);
+  --modal-backdrop: rgba(7, 7, 11, 0.78);
+  --modal-bg: #111118;
+  --tag-bg: rgba(255, 255, 255, 0.08);
+  --tag-ink: #e4e4ec;
+  --cursor-ring: rgba(244, 244, 248, 0.44);
 }
 
 @theme inline {
@@ -23,6 +47,7 @@ html {
   overflow-x: clip;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  transition: background-color 0.45s ease, color 0.35s ease;
 }
 
 html::-webkit-scrollbar {
@@ -36,6 +61,7 @@ body {
   font-family: var(--font-space-grotesk), system-ui, sans-serif;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.45s ease, color 0.35s ease;
 }
 
 html.lenis,
@@ -54,4 +80,17 @@ html.lenis body {
 ::selection {
   background: var(--accent);
   color: #ffffff;
+}
+
+.scrollThread {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #e11d48 0%, #fb7185 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 80;
+  pointer-events: none;
 }

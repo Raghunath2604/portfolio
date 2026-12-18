@@ -1,0 +1,51 @@
+.dot,
+.ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.2s ease, width 0.22s ease, height 0.22s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e11d48;
+}
+
+.ring {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--cursor-ring);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.labeled {
+  width: 58px;
+  height: 58px;
+  background: rgba(225, 29, 72, 0.92);
+  border-color: #e11d48;
+}
+
+.label {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .dot,
+  .ring {
+    display: none;
+  }
+}

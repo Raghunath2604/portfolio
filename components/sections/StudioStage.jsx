@@ -20,6 +20,7 @@ export default function StudioStage({
   onSelectCategory,
   hoveredProject,
   onSelectProject,
+  onOpenPlayer,
 }) {
   const [copied, setCopied] = useState(false)
 
@@ -110,6 +111,14 @@ export default function StudioStage({
               UNIVERSITY (CGPA 8.2) AND SHIPPING MLOPSDE.ME — A &lt;8 MB STATIC
               GO DAEMON FOR SIGNED DELTA OTA UPDATES AND SUB-300MS ROLLBACK.
             </p>
+            <div className={styles.statGrid}>
+              {profile.stats.map((s) => (
+                <div key={s.label} className={styles.statCell}>
+                  <strong>{s.value}</strong>
+                  <span>{s.label}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className={styles.splitSpacer} aria-hidden="true" />
@@ -182,8 +191,14 @@ export default function StudioStage({
                   </li>
                 ))}
                 <li>
+                  <button type="button" onClick={onOpenPlayer} className={styles.trackAction}>
+                    <span>♫ TIMELESS PLAYER</span>
+                    <FiArrowUpRight size={12} />
+                  </button>
+                </li>
+                <li>
                   <a href={SPOTIFY_TIMELESS} target="_blank" rel="noopener noreferrer" className={styles.trackRow}>
-                    <span>♫ TIMELESS (SPOTIFY)</span>
+                    <span>OPEN ON SPOTIFY</span>
                     <FiArrowUpRight size={12} />
                   </a>
                 </li>
