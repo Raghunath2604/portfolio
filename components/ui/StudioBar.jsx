@@ -5,7 +5,13 @@ import { FiList, FiMoon, FiPause, FiPlay, FiSun } from 'react-icons/fi'
 import profile from '@/data/profile.json'
 import styles from '@/styles/ui/StudioBar.module.css'
 
-const VIEWS = ['works', 'index', 'about', 'contact']
+const VIEWS = [
+  { id: 'works', label: 'WORKS', short: 'WORKS' },
+  { id: 'work', label: 'WORK', short: 'WORK' },
+  { id: 'experience', label: 'EXPERIENCE', short: 'EXP' },
+  { id: 'index', label: 'INDEX', short: 'INDEX' },
+  { id: 'contact', label: 'CONTACT', short: 'CONTACT' },
+]
 
 function getIST() {
   return new Date().toLocaleTimeString('en-US', {
@@ -66,12 +72,13 @@ export default function StudioBar({
         <nav className={styles.nav} aria-label="Main navigation">
           {VIEWS.map((view) => (
             <button
-              key={view}
+              key={view.id}
               type="button"
-              onClick={() => onNavigate(view)}
-              className={`${styles.navLink} ${activeView === view ? styles.active : ''}`}
+              onClick={() => onNavigate(view.id)}
+              className={`${styles.navLink} ${activeView === view.id ? styles.active : ''}`}
             >
-              {view.toUpperCase()}
+              <span className={styles.navLabelFull}>{view.label}</span>
+              <span className={styles.navLabelShort}>{view.short}</span>
             </button>
           ))}
         </nav>
@@ -87,7 +94,6 @@ export default function StudioBar({
             {themeMode === 'dark' ? <FiSun size={13} /> : <FiMoon size={13} />}
           </button>
 
-          {/* Synchronous single click directly plays Kendrick Lamar & SZA — All The Stars */}
           <div className={styles.musicGroup}>
             <button
               type="button"
@@ -117,7 +123,7 @@ export default function StudioBar({
         <span className={styles.copy}>{`2026 © ${profile.name.full.toUpperCase()}`}</span>
 
         <span className={styles.hint}>
-          {activeView === 'works' ? 'DRAG TO ORBIT · CLICK ANY SITE' : 'SCROLL OR USE TOP NAV'}
+          {activeView === 'works' ? 'DRAG TO ORBIT · SCROLL TO EXPLORE' : 'SCROLL THROUGH CHAPTERS'}
         </span>
 
         <button

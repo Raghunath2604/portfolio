@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiX } from 'react-icons/fi'
 import styles from '@/styles/sections/CaseModal.module.css'
 
@@ -23,7 +24,10 @@ export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
 
   if (!project) return null
 
-  const cleanUrl = project.link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+  const isInternal = project.link.startsWith('/')
+  const cleanUrl = isInternal
+    ? `raghunath-portfolio-beta.vercel.app${project.link}`
+    : project.link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 
   return (
     <div
@@ -51,7 +55,7 @@ export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
               </div>
               <Image
                 src={project.image}
-                alt={`${project.title} live website`}
+                alt={`${project.title} preview`}
                 width={1440}
                 height={900}
                 className={styles.shot}
@@ -85,6 +89,17 @@ export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
               <p className={styles.subtitle}>{`${project.subtitle} · ${project.year}`}</p>
               <p className={styles.desc}>{project.desc}</p>
 
+              {project.problem && (
+                <div style={{ borderTop: '1px solid var(--line)', paddingTop: 12, marginBottom: 12 }}>
+                  <span style={{ fontFamily: 'var(--font-geist-mono), monospace', fontSize: '0.6rem', color: 'var(--ink-muted)', letterSpacing: '0.12em' }}>
+                    PROBLEM &amp; ARCHITECTURE
+                  </span>
+                  <p style={{ fontSize: '0.8rem', lineHeight: 1.55, marginTop: 4, opacity: 0.85 }}>
+                    {project.architecture || project.problem}
+                  </p>
+                </div>
+              )}
+
               <div className={styles.metrics}>
                 {project.metrics.map((m) => (
                   <div key={m.label} className={styles.metric}>
@@ -95,7 +110,7 @@ export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
               </div>
 
               <div className={styles.tags}>
-                {project.tech.slice(0, 6).map((t) => (
+                {project.tech.slice(0, 7).map((t) => (
                   <span key={t} className={styles.tag}>{t}</span>
                 ))}
               </div>
@@ -103,15 +118,27 @@ export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
 
             <div className={styles.bottom}>
               <div className={styles.links}>
-                <a href={project.link} target="_blank" rel="noopener noreferrer" className={styles.primaryBtn}>
-                  <span>{project.linkLabel || 'Visit Live Site'}</span>
-                  <FiArrowUpRight size={14} />
-                </a>
-                {project.repo && project.repo !== project.link && (
+                {isInternal ? (
+                  <Link href={project.link} className={styles.primaryBtn}>
+                    <span>{project.linkLabel || 'Open Live Console'}</span>
+                    <FiArrowUpRight size={14} />
+                  </Link>
+                ) : (
+                  <a href={project.link} target="_blank" rel="noopener noreferrer" className={styles.primaryBtn}>
+                    <span>{project.linkLabel || 'Visit Live Site'}</span>
+                    <FiArrowUpRight size={14} />
+                  </a>
+                )}
+                {project.repo && project.repo !== project.link && !project.repoPrivate && (
                   <a href={project.repo} target="_blank" rel="noopener noreferrer" className={styles.secondaryBtn}>
                     <span>GitHub</span>
                     <FiArrowUpRight size={14} />
                   </a>
+                )}
+                {project.repoPrivate && (
+                  <span className={styles.secondaryBtn} style={{ opacity: 0.65 }}>
+                    Private Repo · Demo Live
+                  </span>
                 )}
               </div>
 

@@ -11,7 +11,7 @@ const GRID_VERT = `
   }
 `
 
-// Clean 6g-studio barrel-warped perspective grid in architectural LIGHT or DARK monochrome
+// Continuous scroll-reactive architectural barrel-warped grid (LIGHT & DARK monochrome)
 const GRID_FRAG = `
   precision highp float;
   uniform float uScroll;
@@ -32,24 +32,33 @@ const GRID_FRAG = `
     vec2 p = uv * uAspect;
     float r2 = dot(uv, uv);
 
-    vec2 warped = p * (1.0 + r2 * 0.22);
-    warped += uMouse * 0.04;
-    warped.y += uScroll * 0.48;
-    warped.x += sin(warped.y * 2.2 + uScroll * 7.0) * clamp(uVelocity, -1.0, 1.0) * 0.045;
+    // Subtle curvature breathing deeper as user travels through the 3D scroll tunnel
+    float bend = 0.22 + sin(uScroll * 3.14159) * 0.14;
+    vec2 warped = p * (1.0 + r2 * bend);
+    warped += uMouse * 0.045;
+    warped.y += uScroll * 1.45;
+    warped.x += sin(warped.y * 1.8 + uScroll * 6.0) * clamp(uVelocity, -1.0, 1.0) * 0.045;
 
-    vec3 lBg = mix(vec3(1.0, 1.0, 1.0), vec3(0.955, 0.955, 0.962), clamp(r2 * 0.52, 0.0, 1.0));
-    vec3 dBg = mix(vec3(0.062, 0.062, 0.072), vec3(0.028, 0.028, 0.034), clamp(r2 * 0.65, 0.0, 1.0));
+    vec3 lBg = mix(vec3(1.0, 1.0, 1.0), vec3(0.952, 0.953, 0.962), clamp(r2 * 0.58, 0.0, 1.0));
+    vec3 dBg = mix(vec3(0.068, 0.068, 0.078), vec3(0.025, 0.025, 0.032), clamp(r2 * 0.68, 0.0, 1.0));
     vec3 bg = mix(lBg, dBg, uDark);
 
-    float lines = gridLine(warped, 0.56, 0.005);
-    float fade = smoothstep(2.0, 0.22, length(uv));
+    float major = gridLine(warped, 0.58, 0.0052);
+    float minor = gridLine(warped + 0.29, 0.29, 0.0022);
+    float fade = smoothstep(2.05, 0.18, length(uv));
 
-    vec3 lGrid = vec3(0.07, 0.07, 0.085);
+    vec3 lGrid = vec3(0.07, 0.07, 0.09);
     vec3 dGrid = vec3(0.92, 0.92, 0.96);
     vec3 gCol = mix(lGrid, dGrid, uDark);
-    float gAlpha = mix(0.075, 0.11, uDark);
+    float gAlpha = mix(0.078, 0.115, uDark);
 
-    bg = mix(bg, gCol, lines * gAlpha * fade);
+    bg = mix(bg, gCol, major * gAlpha * fade);
+    bg = mix(bg, gCol, minor * gAlpha * 0.24 * fade);
+
+    // Subtle crisp vanishing horizon glow at closing contact section
+    float horizon = exp(-pow((uv.y + 0.18) * 3.8, 2.0)) * smoothstep(0.75, 1.0, uScroll);
+    bg = mix(bg, mix(vec3(0.92, 0.92, 0.94), vec3(0.11, 0.11, 0.13), uDark), horizon * 0.45);
+
     gl_FragColor = vec4(bg, 1.0);
   }
 `
@@ -64,7 +73,7 @@ const AVATAR_VERT = `
     vec2 centered = (uv - 0.5) * 2.0;
     float r2 = dot(centered, centered);
     float volume = max(0.0, 1.0 - r2 * 0.65);
-    pos.z += volume * 0.26;
+    pos.z += volume * 0.28;
     pos.x += volume * uMouseX * 0.045;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
   }
@@ -83,13 +92,15 @@ const AVATAR_FRAG = `
     if (uOpacity <= 0.01) discard;
     vec4 c0 = texture2D(uClone, vUv);
     vec4 c1 = texture2D(uClay, vUv);
-    vec4 col = mix(c0, c1, uClayBlend);
+    // Lift non-crimson neutral folds into bright alabaster white clay while keeping red sneakers vivid
+    float redLead = c1.r - max(c1.g, c1.b);
+    float keepRed = smoothstep(0.14, 0.30, redLead);
+    vec3 clayBright = mix(pow(clamp(c1.rgb, 0.001, 1.0), vec3(0.62)) * 1.06, c1.rgb, keepRed);
+    vec4 col = mix(c0, vec4(clamp(clayBright, 0.0, 1.0), c1.a), uClayBlend);
     if (col.a < 0.05) discard;
 
-    // Subtle matte edge feathering so cutout blends cleanly in dark theme without halo
     float edgeMaskA = smoothstep(0.08, 0.88, col.a);
-    vec3 rgb = mix(col.rgb, col.rgb * mix(0.75, 1.0, edgeMaskA), uDark);
-
+    vec3 rgb = mix(col.rgb, col.rgb * mix(0.76, 1.0, edgeMaskA), uDark);
     gl_FragColor = vec4(rgb, smoothstep(0.08, 0.68, col.a) * uOpacity);
   }
 `
@@ -109,7 +120,7 @@ const CARD_VERT = `
     pos.z -= nx * nx * bendAmt;
     float v = clamp(uVelocity, -1.4, 1.4);
     pos.z += sin(uv.y * 3.14159265) * v * 0.16;
-    pos.z += uHover * 0.26;
+    pos.z += uHover * 0.28;
     vEdge = abs(nx) * bendAmt;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
   }
@@ -138,14 +149,14 @@ const CARD_FRAG = `
     float mask = 1.0 - smoothstep(-0.008, 0.012, d);
     if (mask <= 0.01) discard;
 
-    float shift = clamp(abs(uVelocity) * 0.0045, 0.0, 0.006);
+    float shift = clamp(abs(uVelocity) * 0.004, 0.0, 0.0055);
     float r = texture2D(uMap, clamp(vUv + vec2(0.0, shift), 0.0, 1.0)).r;
     float g = texture2D(uMap, vUv).g;
     float b = texture2D(uMap, clamp(vUv - vec2(0.0, shift), 0.0, 1.0)).b;
     vec3 col = vec3(r, g, b);
 
     float lum = dot(col, vec3(0.299, 0.587, 0.114));
-    col = mix(vec3(lum) * 0.96, col, mix(0.2, 1.0, uActive));
+    col = mix(vec3(lum) * 0.96, col, mix(0.22, 1.0, uActive));
     col -= vec3(vEdge * 0.04);
 
     float border = smoothstep(-0.022, -0.004, d) * (1.0 - smoothstep(-0.004, 0.012, d));
@@ -219,10 +230,27 @@ export default function StudioRoomCanvas({
 
     const scene = new THREE.Scene()
     const isNarrow = W < 768
-    const camera = new THREE.PerspectiveCamera(isNarrow ? 54 : 44, W / Math.max(1, H), 0.1, 60)
+    const camera = new THREE.PerspectiveCamera(isNarrow ? 54 : 44, W / Math.max(1, H), 0.1, 80)
     camera.position.set(0, 0.05, isNarrow ? 10.2 : 8.5)
 
-    // ── CENTERPIECE: Floating Likeness Avatar (WORKS -> color, ABOUT -> white clay) ──
+    // Subtle 3D architectural tunnel frames giving genuine camera-dolly depth on scroll
+    const framesGroup = new THREE.Group()
+    scene.add(framesGroup)
+    const frameGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(10.8, 6.2, 0.01))
+    const frameMat = new THREE.LineBasicMaterial({
+      color: 0x18181b,
+      transparent: true,
+      opacity: 0.07,
+    })
+    const tunnelFrames = []
+    for (let i = 0; i < 6; i++) {
+      const seg = new THREE.LineSegments(frameGeo, frameMat)
+      seg.position.z = -3 - i * 4.2
+      framesGroup.add(seg)
+      tunnelFrames.push(seg)
+    }
+
+    // ── LIKENESS AVATAR: Color Hero (WORKS) -> Alabaster White Clay Companion (EXPERIENCE/ABOUT) ──
     const loader = new THREE.TextureLoader()
     const avatarGroup = new THREE.Group()
     scene.add(avatarGroup)
@@ -250,7 +278,7 @@ export default function StudioRoomCanvas({
       if (!tex || !tex.image || !tex.image.height) return
       const aspect = tex.image.width / tex.image.height
       const narrow = (mount.clientWidth || window.innerWidth) < 768
-      const targetH = narrow ? 3.95 : 4.95
+      const targetH = narrow ? 3.2 : 4.88
       avatarMesh.scale.set((targetH * aspect) / 3.45, targetH / 4.75, 1)
     }
 
@@ -265,7 +293,7 @@ export default function StudioRoomCanvas({
     avatarMat.uniforms.uClone.value = cloneTex
     avatarMat.uniforms.uClay.value = clayTex
 
-    // Soft floating oval floor shadow
+    // Soft grounding oval shadow beneath floating sneakers
     const shCanvas = document.createElement('canvas')
     shCanvas.width = 256
     shCanvas.height = 64
@@ -279,23 +307,24 @@ export default function StudioRoomCanvas({
     const shadowTex = new THREE.CanvasTexture(shCanvas)
     const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
     const shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.85, 0.54), shadowMat)
-    shadowMesh.position.set(0, -2.54, -0.3)
+    shadowMesh.position.set(0, -2.5, -0.3)
     scene.add(shadowMesh)
 
-    // ── ORBITAL RING: 5 Real Deployed Live Website Captures ──
+    // ── ORBITAL RING: Up to 6 Real Live Website / Dashboard Plates ──
     const cardsGroup = new THREE.Group()
     scene.add(cardsGroup)
 
-    const cardW = isNarrow ? 1.56 : 2.02
+    const cardW = isNarrow ? 1.54 : 1.98
     const cardH = cardW * (900 / 1440)
     const cardGeo = new THREE.PlaneGeometry(cardW, cardH, 24, 14)
 
     const presetSlots = [
-      { angle: -0.20, y: 1.02 },
-      { angle: 0.44, y: -1.10 },
-      { angle: 3.36, y: 0.92 },
-      { angle: 2.68, y: -1.12 },
-      { angle: 1.57, y: 1.88 },
+      { angle: -0.22, y: 1.05 },   // Cascade RecSys (upper right)
+      { angle: 0.42, y: -1.12 },   // Bluestock (lower right)
+      { angle: 3.36, y: 0.95 },    // mlopsde.me (upper left)
+      { angle: 2.68, y: -1.12 },   // Sim-to-Real (lower left)
+      { angle: 1.57, y: 1.92 },    // ReviewPilot (rear high)
+      { angle: -1.57, y: -1.95 },  // PPO vs SAC (rear low)
     ]
 
     const cardItems = projects.map((proj, i) => {
@@ -323,8 +352,8 @@ export default function StudioRoomCanvas({
       const mesh = new THREE.Mesh(cardGeo, mat)
       mesh.userData = { index: i, project: proj }
       const slot = presetSlots[i] ?? { angle: (i / projects.length) * Math.PI * 2, y: 0 }
-      const rx = isNarrow ? 2.55 : 4.28
-      const rz = isNarrow ? 1.75 : 2.38
+      const rx = isNarrow ? 2.55 : 4.25
+      const rz = isNarrow ? 1.75 : 2.35
       const pos = new THREE.Vector3(Math.cos(slot.angle) * rx, slot.y, Math.sin(slot.angle) * rz)
       mesh.position.copy(pos)
       cardsGroup.add(mesh)
@@ -341,7 +370,7 @@ export default function StudioRoomCanvas({
         rz,
         pos,
         vel: new THREE.Vector3((Math.random() - 0.5) * 0.015, (Math.random() - 0.5) * 0.012, (Math.random() - 0.5) * 0.008),
-        phase: i * 1.3 + 0.4,
+        phase: i * 1.25 + 0.4,
         hoverAmt: 0,
         activeAmt: 1,
       }
@@ -385,7 +414,7 @@ export default function StudioRoomCanvas({
       hasPointer = true
       pointer.set(nx, ny)
 
-      if (dragging && (scrollProgressRef?.current ?? 0) < 0.25) {
+      if (dragging && (scrollProgressRef?.current ?? 0) < 0.22) {
         const dx = e.clientX - dragLastX
         dragLastX = e.clientX
         dragMoved += Math.abs(e.clientX - dragStartX)
@@ -409,7 +438,7 @@ export default function StudioRoomCanvas({
     const onClick = (e) => {
       if (dragMoved > 14) return
       if (e.target && e.target.closest && e.target.closest('button, a, aside, [role="dialog"]')) return
-      if ((scrollProgressRef?.current ?? 0) > 0.25) return
+      if ((scrollProgressRef?.current ?? 0) > 0.22) return
       if (hoveredIdx >= 0 && cardItems[hoveredIdx]) {
         onSelectRef.current?.(cardItems[hoveredIdx].project)
       }
@@ -448,15 +477,19 @@ export default function StudioRoomCanvas({
       const vel = reduced ? 0 : (scrollVelocityRef?.current ?? 0)
 
       darkSmooth += (darkTargetRef.current - darkSmooth) * 0.14
+      frameMat.color.setHex(darkSmooth > 0.5 ? 0xf4f4f8 : 0x18181b)
+      frameMat.opacity = 0.055 + scrollP * 0.04
 
       const weights = sectionWeightsRef?.current
-      const worksFade = weights ? Math.min(1, weights.works * 1.25) : 1.0 - THREE.MathUtils.smoothstep(scrollP, 0.16, 0.28)
-      const worksHeroVis = weights ? weights.works : 1.0 - THREE.MathUtils.smoothstep(scrollP, 0.18, 0.29)
-      const aboutClayVis = weights ? weights.about : THREE.MathUtils.smoothstep(scrollP, 0.56, 0.68) * (1.0 - THREE.MathUtils.smoothstep(scrollP, 0.78, 0.90))
-      const avatarVis = Math.min(1, Math.max(worksHeroVis, aboutClayVis))
-      const clayBlend = weights
-        ? Math.min(1, weights.about / Math.max(0.01, weights.works + weights.about))
-        : THREE.MathUtils.smoothstep(scrollP, 0.44, 0.56)
+      const wWorks = weights ? weights.works : 1.0 - THREE.MathUtils.smoothstep(scrollP, 0.16, 0.28)
+      const wExp = weights ? weights.experience : 0
+      const wContact = weights ? weights.contact : THREE.MathUtils.smoothstep(scrollP, 0.84, 0.96)
+
+      const narrowNow = W < 768
+      const heroAvatarVis = Math.min(1, wWorks * 1.15)
+      const claySideVis = narrowNow ? 0 : Math.min(1, Math.max(wExp, wContact * 0.85))
+      const avatarVis = Math.max(heroAvatarVis, claySideVis * 0.95)
+      const clayBlend = claySideVis > heroAvatarVis ? 1.0 : 0.0
 
       if (!dragging) {
         dragAngle += dragVel
@@ -474,29 +507,44 @@ export default function StudioRoomCanvas({
       gridMat.uniforms.uDark.value = darkSmooth
       gridMat.uniforms.uMouse.value.copy(mouseSmooth)
 
-      const narrowNow = W < 768
-      camera.position.x = mouseSmooth.x * 0.5
-      camera.position.y = 0.05 + mouseSmooth.y * 0.3
-      camera.position.z = (narrowNow ? 10.2 : 8.5) + clayBlend * 0.45
-      camera.lookAt(0, 0, 0)
+      // Continuous 3D tunnel frame fly-through tied smoothly to scroll progress
+      tunnelFrames.forEach((seg, i) => {
+        const travel = (scrollP * 18.0 + i * 4.2) % 25.2
+        seg.position.z = 6.0 - travel
+        seg.rotation.z = Math.sin(scrollP * 3.14 + i * 0.4) * 0.03 + mouseSmooth.x * 0.02
+      })
 
+      // Smooth cinematic camera dolly across acts
+      const dollyZ = (narrowNow ? 10.2 : 8.5) + Math.sin(scrollP * Math.PI) * 1.1
+      camera.position.x = mouseSmooth.x * 0.52 + Math.sin(scrollP * Math.PI * 2) * 0.35
+      camera.position.y = 0.05 + mouseSmooth.y * 0.3 + (wContact * 0.25)
+      camera.position.z = dollyZ
+      camera.lookAt(0, 0, -2.0 * scrollP)
+
+      // Avatar smoothly shifts from Hero Center (color) -> Right Architectural Corridor (alabaster white clay)
       const bob = reduced ? 0 : Math.sin(t * 1.15) * (zeroGRef.current ? 0.2 : 0.1)
-      avatarMesh.visible = avatarVis > 0.015
+      const targetAvX = claySideVis > heroAvatarVis ? 3.25 : 0.0
+      const targetAvScale = claySideVis > heroAvatarVis ? 0.88 : 1.0
+      avatarGroup.position.x += (targetAvX + mouseSmooth.x * 0.1 - avatarGroup.position.x) * 0.08
+      avatarGroup.position.y = bob + (narrowNow ? 0.18 : 0.0)
       avatarGroup.position.z = narrowNow ? 1.15 : 0.78
-      avatarGroup.position.y = bob + clayBlend * 0.05
-      avatarGroup.position.x = mouseSmooth.x * 0.11
-      avatarGroup.rotation.y = mouseSmooth.x * 0.22 + dragAngle * 0.16 + Math.sin(t * 0.5) * 0.045 + clayBlend * 0.18
-      avatarGroup.rotation.z = -mouseSmooth.x * 0.035 + Math.cos(t * 0.7) * 0.012
-      avatarGroup.rotation.x = mouseSmooth.y * 0.055
-      avatarMat.uniforms.uClayBlend.value = clayBlend
+      avatarGroup.scale.lerp(new THREE.Vector3(targetAvScale, targetAvScale, targetAvScale), 0.08)
+      avatarGroup.rotation.y = mouseSmooth.x * 0.2 + dragAngle * 0.14 + Math.sin(t * 0.5) * 0.04 + (claySideVis > heroAvatarVis ? -0.2 : 0)
+      avatarGroup.rotation.z = -mouseSmooth.x * 0.03 + Math.cos(t * 0.7) * 0.012
+      avatarGroup.rotation.x = mouseSmooth.y * 0.05
+      avatarMesh.visible = avatarVis > 0.02
+      avatarMat.uniforms.uClayBlend.value += (clayBlend - avatarMat.uniforms.uClayBlend.value) * 0.12
       avatarMat.uniforms.uDark.value = darkSmooth
       avatarMat.uniforms.uMouseX.value = mouseSmooth.x
       avatarMat.uniforms.uOpacity.value = avatarVis
 
-      shadowMesh.scale.setScalar(1.0 - bob * 0.45)
+      shadowMesh.position.x = avatarGroup.position.x
+      shadowMesh.position.y = narrowNow ? -1.52 : -2.35
+      shadowMesh.scale.setScalar((1.0 - bob * 0.45) * targetAvScale * (narrowNow ? 0.65 : 1.0))
       shadowMat.opacity = (1.0 - darkSmooth * 0.65) * 0.85 * avatarVis
 
-      if (worksFade > 0.4 && hasPointer && !dragging) {
+      const worksFade = Math.min(1, wWorks * 1.25)
+      if (worksFade > 0.45 && hasPointer && !dragging) {
         raycaster.setFromCamera(pointer, camera)
         const hits = raycaster.intersectObjects(cardItems.map((c) => c.mesh), false)
         const nextIdx = hits.length > 0 ? hits[0].object.userData.index : -1
@@ -518,7 +566,7 @@ export default function StudioRoomCanvas({
 
       const activeCat = categoryRef.current
       const isZeroG = zeroGRef.current
-      const orbitRot = scrollP * Math.PI * 1.35 + dragAngle + (reduced ? 0 : t * 0.065)
+      const orbitRot = scrollP * Math.PI * 1.85 + dragAngle + (reduced ? 0 : t * 0.062)
 
       cardItems.forEach((item) => {
         const matches = activeCat === 'ALL' || item.project.category === activeCat
@@ -526,7 +574,7 @@ export default function StudioRoomCanvas({
         item.hoverAmt += ((isHov ? 1 : 0) - item.hoverAmt) * 0.12
         item.activeAmt += ((matches ? 1 : 0) - item.activeAmt) * 0.09
 
-        if (isZeroG && !reduced) {
+        if (isZeroG && !reduced && worksFade > 0.3) {
           item.vel.x += mouseVel.x * 0.018 + Math.sin(t * 0.6 + item.phase) * 0.0005
           item.vel.y += mouseVel.y * 0.018 + Math.cos(t * 0.5 + item.phase) * 0.0004
           item.vel.multiplyScalar(0.985)
@@ -542,11 +590,11 @@ export default function StudioRoomCanvas({
           const theta = item.baseAngle + orbitRot
           const spread = matches ? 1.0 : 1.15
           const pull = item.hoverAmt * 0.45
-          const exitPush = (1.0 - worksFade) * 3.4
+          const exitPush = (1.0 - worksFade) * 4.5
           tmpTarget.set(
             Math.cos(theta) * (item.rx * spread + exitPush - pull),
-            item.baseY + Math.sin(t * 0.72 + item.phase) * 0.12 + (1.0 - worksFade) * (item.index % 2 === 0 ? 1.5 : -1.3),
-            Math.sin(theta) * (item.rz * spread - pull * 0.5)
+            item.baseY + Math.sin(t * 0.72 + item.phase) * 0.12 + (1.0 - worksFade) * (item.index % 2 === 0 ? 1.6 : -1.5),
+            Math.sin(theta) * (item.rz * spread - pull * 0.5) - (1.0 - worksFade) * 3.5
           )
           if (narrowNow) {
             tmpTarget.z = Math.min(tmpTarget.z, -0.8)
@@ -590,6 +638,7 @@ export default function StudioRoomCanvas({
       window.removeEventListener('click', onClick)
       window.removeEventListener('resize', onResize)
       gridMat.dispose()
+      frameGeo.dispose(); frameMat.dispose()
       avatarGeo.dispose(); cloneTex.dispose(); clayTex.dispose(); avatarMat.dispose()
       shadowTex.dispose(); shadowMat.dispose()
       cardGeo.dispose()

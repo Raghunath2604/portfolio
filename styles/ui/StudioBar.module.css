@@ -10,7 +10,7 @@
   padding: 18px clamp(16px, 3vw, 38px) 22px;
   color: var(--ink);
   pointer-events: none;
-  background: linear-gradient(to bottom, var(--bg) 42%, transparent 100%);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 96%, transparent) 64%, transparent 100%);
 }
 
 .footer {
@@ -85,6 +85,10 @@
 .navLink:hover,
 .active {
   color: var(--ink);
+}
+
+.navLabelShort {
+  display: none;
 }
 
 .active::after {
@@ -238,24 +242,48 @@
 
 @media (max-width: 680px) {
   .header {
-    padding: 14px 12px;
+    padding: 12px 10px 14px;
+    gap: 8px;
+  }
+  .left {
+    gap: 8px;
+  }
+  .logoBtn svg {
+    width: 24px;
+    height: 14px;
   }
   .footer {
     padding: 16px 14px 12px;
     background: linear-gradient(to top, var(--bg) 42%, transparent 100%);
   }
   .nav {
-    gap: 9px;
+    gap: 8px;
   }
   .navLink {
-    font-size: 0.56rem;
-    letter-spacing: 0.06em;
+    font-size: 0.54rem;
+    letter-spacing: 0.05em;
+  }
+  .navLabelFull {
+    display: none;
+  }
+  .navLabelShort {
+    display: inline;
+  }
+  .right {
+    gap: 5px;
+  }
+  .iconBtn {
+    width: 25px;
+    height: 25px;
   }
   .musicBtn span {
     display: none;
   }
   .musicBtn {
-    padding: 6px 8px;
+    padding: 5px 6px;
+  }
+  .dockBtn {
+    padding: 5px 6px;
   }
   .copy {
     font-size: 0.55rem;

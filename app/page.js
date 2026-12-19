@@ -17,7 +17,7 @@ export default function Home() {
   const lenisRef = useRef(null)
   const scrollProgressRef = useRef(0)
   const scrollVelocityRef = useRef(0)
-  const sectionWeightsRef = useRef({ works: 1, index: 0, about: 0, contact: 0 })
+  const sectionWeightsRef = useRef({ works: 1, work: 0, experience: 0, index: 0, contact: 0 })
   const progressBarRef = useRef(null)
 
   const [activeCategory, setActiveCategory] = useState('ALL')
@@ -39,8 +39,8 @@ export default function Home() {
     () => profile.projects.filter((p) => !p.link.includes('github.com')),
     []
   )
-  const repoProjects = useMemo(
-    () => profile.projects.filter((p) => p.link.includes('github.com')),
+  const orbitProjects = useMemo(
+    () => profile.projects.filter((p) => Boolean(p.image)).slice(0, 6),
     []
   )
 
@@ -78,24 +78,28 @@ export default function Home() {
       }
 
       const wEl = document.getElementById('works')
+      const wkEl = document.getElementById('work')
+      const eEl = document.getElementById('experience')
       const iEl = document.getElementById('index')
-      const aEl = document.getElementById('about')
       const cEl = document.getElementById('contact')
 
       sectionWeightsRef.current = {
         works: overlapRatio(wEl, vh),
+        work: overlapRatio(wkEl, vh),
+        experience: overlapRatio(eEl, vh),
         index: overlapRatio(iEl, vh),
-        about: overlapRatio(aEl, vh),
         contact: overlapRatio(cEl, vh),
       }
 
-      const mid = vh * 0.45
+      const mid = vh * 0.42
       if (cEl && cEl.getBoundingClientRect().top <= mid) {
         setActiveView('contact')
-      } else if (aEl && aEl.getBoundingClientRect().top <= mid) {
-        setActiveView('about')
       } else if (iEl && iEl.getBoundingClientRect().top <= mid) {
         setActiveView('index')
+      } else if (eEl && eEl.getBoundingClientRect().top <= mid) {
+        setActiveView('experience')
+      } else if (wkEl && wkEl.getBoundingClientRect().top <= mid) {
+        setActiveView('work')
       } else {
         setActiveView('works')
       }
@@ -170,7 +174,7 @@ export default function Home() {
       <StudioCursor label={hoveredProject ? 'OPEN' : ''} />
 
       <StudioRoomCanvas
-        projects={liveProjects}
+        projects={orbitProjects}
         activeCategory={activeCategory}
         zeroGravity={zeroGravity}
         themeMode={themeMode}
@@ -206,12 +210,12 @@ export default function Home() {
 
       <StudioStage
         liveProjects={liveProjects}
-        repoProjects={repoProjects}
         allProjects={allProjects}
         activeCategory={activeCategory}
         onSelectCategory={setActiveCategory}
         hoveredProject={hoveredProject}
         onSelectProject={setSelectedProject}
+        onNavigate={handleNavigate}
         musicPlaying={musicState.playing}
         onToggleMusic={handleToggleMusic}
       />

@@ -38,7 +38,9 @@ export const metadata = {
   description,
   keywords: [
     profile.name.full,
-    'AI/ML Engineer',
+    'ML & Data Analytics Engineer',
+    'Recommender Systems',
+    'A/B Experimentation',
     'MLOps',
     'Edge AI',
     'Kubernetes Inference',
@@ -110,7 +112,7 @@ export default function RootLayout({ children }) {
               url: SITE_URL,
               email: profile.email,
               jobTitle: profile.roles.short,
-              sameAs: profile.socials.map((s) => s.href),
+              sameAs: profile.socials.filter((s) => s.href.startsWith('http')).map((s) => s.href),
             }),
           }}
         />
