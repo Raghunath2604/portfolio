@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Lenis from 'lenis'
 import profile from '@/data/profile.json'
-import { ambientAudio } from '@/lib/ambientAudio'
+import { musicPlayer } from '@/lib/musicPlayer'
 import StudioBar from '@/components/ui/StudioBar'
 import StudioCursor from '@/components/ui/StudioCursor'
 import MusicDock from '@/components/ui/MusicDock'
@@ -12,23 +12,27 @@ import StudioStage from '@/components/sections/StudioStage'
 import CaseModal from '@/components/sections/CaseModal'
 
 const StudioRoomCanvas = dynamic(() => import('@/components/three/StudioRoomCanvas'), { ssr: false })
-const THEME_CYCLE = ['stars', 'studio', 'noir']
 
 export default function Home() {
   const lenisRef = useRef(null)
   const scrollProgressRef = useRef(0)
   const scrollVelocityRef = useRef(0)
-  const sectionWeightsRef = useRef({ works: 1, systems: 0, about: 0, contact: 0 })
+  const sectionWeightsRef = useRef({ works: 1, index: 0, about: 0, contact: 0 })
   const progressBarRef = useRef(null)
 
   const [activeCategory, setActiveCategory] = useState('ALL')
   const [zeroGravity, setZeroGravity] = useState(false)
-  const [themeMode, setThemeMode] = useState('stars')
+  const [themeMode, setThemeMode] = useState('light')
   const [hoveredProject, setHoveredProject] = useState(null)
   const [selectedProject, setSelectedProject] = useState(null)
   const [activeView, setActiveView] = useState('works')
-  const [soundOn, setSoundOn] = useState(false)
-  const [playerOpen, setPlayerOpen] = useState(false)
+  const [dockOpen, setDockOpen] = useState(false)
+  const [musicState, setMusicState] = useState({
+    playing: false,
+    loading: false,
+    currentTime: 0,
+    duration: 30,
+  })
 
   const allProjects = useMemo(() => profile.projects, [])
   const liveProjects = useMemo(
@@ -45,7 +49,7 @@ export default function Home() {
   }, [themeMode])
 
   useEffect(() => {
-    return ambientAudio.subscribe(({ playing }) => setSoundOn(playing))
+    return musicPlayer.subscribe(setMusicState)
   }, [])
 
   useEffect(() => {
@@ -74,25 +78,24 @@ export default function Home() {
       }
 
       const wEl = document.getElementById('works')
-      const sEl = document.getElementById('systems')
+      const iEl = document.getElementById('index')
       const aEl = document.getElementById('about')
       const cEl = document.getElementById('contact')
 
-      const weights = {
+      sectionWeightsRef.current = {
         works: overlapRatio(wEl, vh),
-        systems: overlapRatio(sEl, vh),
+        index: overlapRatio(iEl, vh),
         about: overlapRatio(aEl, vh),
         contact: overlapRatio(cEl, vh),
       }
-      sectionWeightsRef.current = weights
 
-      const mid = vh * 0.48
+      const mid = vh * 0.45
       if (cEl && cEl.getBoundingClientRect().top <= mid) {
         setActiveView('contact')
       } else if (aEl && aEl.getBoundingClientRect().top <= mid) {
         setActiveView('about')
-      } else if (sEl && sEl.getBoundingClientRect().top <= mid) {
-        setActiveView('systems')
+      } else if (iEl && iEl.getBoundingClientRect().top <= mid) {
+        setActiveView('index')
       } else {
         setActiveView('works')
       }
@@ -129,27 +132,19 @@ export default function Home() {
     else lenis.start()
   }, [selectedProject])
 
-  const handleToggleSound = useCallback(async () => {
-    await ambientAudio.toggle()
+  const handleToggleMusic = useCallback(() => {
+    musicPlayer.toggle()
   }, [])
 
-  const handleCycleTheme = useCallback(() => {
-    setThemeMode((curr) => THEME_CYCLE[(THEME_CYCLE.indexOf(curr) + 1) % THEME_CYCLE.length])
-  }, [])
-
-  const handleTogglePlayer = useCallback(() => {
-    setPlayerOpen((prev) => {
-      const next = !prev
-      if (next && ambientAudio.playing) ambientAudio.stop()
-      return next
-    })
+  const handleToggleTheme = useCallback(() => {
+    setThemeMode((m) => (m === 'light' ? 'dark' : 'light'))
   }, [])
 
   const handleNavigate = useCallback((id) => {
     setSelectedProject(null)
     const target = document.getElementById(id)
     if (!target) return
-    if (lenisRef.current) lenisRef.current.scrollTo(target, { duration: 1.05 })
+    if (lenisRef.current) lenisRef.current.scrollTo(target, { duration: 1.0 })
     else target.scrollIntoView({ behavior: 'smooth' })
   }, [])
 
@@ -190,20 +185,23 @@ export default function Home() {
         activeView={activeView}
         zeroGravity={zeroGravity}
         themeMode={themeMode}
-        soundOn={soundOn}
-        playerOpen={playerOpen}
+        musicPlaying={musicState.playing}
+        musicLoading={musicState.loading}
+        dockOpen={dockOpen}
         onToggleZeroGravity={() => setZeroGravity((v) => !v)}
-        onCycleTheme={handleCycleTheme}
-        onToggleSound={handleToggleSound}
-        onTogglePlayer={handleTogglePlayer}
+        onToggleTheme={handleToggleTheme}
+        onToggleMusic={handleToggleMusic}
+        onToggleDock={() => setDockOpen((d) => !d)}
         onNavigate={handleNavigate}
       />
 
       <MusicDock
-        open={playerOpen}
-        soundOn={soundOn}
-        onToggleSound={handleToggleSound}
-        onClose={() => setPlayerOpen(false)}
+        open={dockOpen}
+        playing={musicState.playing}
+        loading={musicState.loading}
+        progress={musicState.duration ? musicState.currentTime / musicState.duration : 0}
+        onTogglePlay={handleToggleMusic}
+        onClose={() => setDockOpen(false)}
       />
 
       <StudioStage
@@ -214,7 +212,8 @@ export default function Home() {
         onSelectCategory={setActiveCategory}
         hoveredProject={hoveredProject}
         onSelectProject={setSelectedProject}
-        onOpenPlayer={handleTogglePlayer}
+        musicPlaying={musicState.playing}
+        onToggleMusic={handleToggleMusic}
       />
 
       <CaseModal

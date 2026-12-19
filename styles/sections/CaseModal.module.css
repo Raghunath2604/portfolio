@@ -3,8 +3,8 @@
   inset: 0;
   z-index: 60;
   background: var(--modal-backdrop);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -12,15 +12,14 @@
 }
 
 .card {
-  width: min(1140px, 100%);
+  width: min(1120px, 100%);
   max-height: 90vh;
   overflow-y: auto;
   background: var(--modal-bg);
   color: var(--ink);
-  border: 1px solid var(--panel-border);
-  border-radius: 12px;
+  border: 1px solid var(--line);
   padding: clamp(18px, 2.8vw, 32px);
-  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.16);
 }
 
 .top {
@@ -46,7 +45,6 @@
   gap: 6px;
   background: none;
   border: 1px solid var(--line);
-  border-radius: 999px;
   padding: 5px 12px;
   font-size: 0.66rem;
   font-weight: 700;
@@ -56,9 +54,8 @@
 }
 
 .closeBtn:hover {
-  background: #e11d48;
-  border-color: #e11d48;
-  color: #ffffff;
+  background: var(--ink);
+  color: var(--bg);
 }
 
 .grid {
@@ -69,9 +66,8 @@
 }
 
 .shotWrap {
-  border-radius: 8px;
   overflow: hidden;
-  border: 1px solid var(--panel-border);
+  border: 1px solid var(--line);
   background: #141416;
   align-self: start;
 }
@@ -109,98 +105,67 @@
   height: auto;
 }
 
-.archPanel {
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid var(--panel-border);
-  background: #0d0d13;
-  color: #f4f4f8;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-}
-
-.archBody {
-  flex: 1;
-  padding: clamp(20px, 3vw, 32px);
+.specSheet {
+  border: 1px solid var(--line);
+  padding: 22px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 24px;
-  background:
-    radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.14), transparent 55%),
-    radial-gradient(circle at 12% 85%, rgba(225, 29, 72, 0.14), transparent 55%),
-    #0d0d13;
 }
 
-.archHead {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.specHead {
+  display: flex;
+  justify-content: space-between;
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: #f59e0b;
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
 }
 
-.archGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.archCard {
-  padding: 14px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
+.specMetrics {
   display: flex;
   flex-direction: column;
-  gap: 4px;
 }
 
-.archCard strong {
+.specRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.specRow span {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.specRow strong {
   font-family: var(--font-geist-mono), monospace;
   font-size: 1.05rem;
-  color: #ffffff;
 }
 
-.archCard span {
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.58rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: rgba(244, 244, 248, 0.6);
-}
-
-.archStack {
+.specTech {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.archSub {
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.6rem;
-  letter-spacing: 0.12em;
-  color: rgba(244, 244, 248, 0.52);
-}
-
-.archTags {
-  display: flex;
-  flex-wrap: wrap;
   gap: 6px;
 }
 
-.archTags span {
+.specLabel {
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.64rem;
-  padding: 5px 9px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: #f4f4f8;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.specTech p {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.76rem;
+  line-height: 1.6;
 }
 
 .info {
@@ -211,7 +176,7 @@
 }
 
 .title {
-  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.05;
@@ -219,7 +184,7 @@
 }
 
 .subtitle {
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   font-weight: 500;
   color: var(--ink-muted);
   margin-bottom: 14px;
@@ -229,7 +194,7 @@
   font-size: 0.9rem;
   line-height: 1.62;
   color: var(--ink);
-  opacity: 0.85;
+  opacity: 0.86;
   margin-bottom: 18px;
 }
 
@@ -271,7 +236,6 @@
   font-family: var(--font-geist-mono), monospace;
   font-size: 0.64rem;
   padding: 4px 8px;
-  border-radius: 4px;
   background: var(--tag-bg);
   color: var(--tag-ink);
 }
@@ -296,7 +260,6 @@
   align-items: center;
   gap: 6px;
   padding: 10px 18px;
-  border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 600;
   text-decoration: none;

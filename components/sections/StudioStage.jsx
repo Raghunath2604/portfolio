@@ -1,9 +1,9 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { FiArrowRight, FiArrowUpRight, FiAward, FiBriefcase, FiCheck, FiCopy, FiCpu, FiExternalLink } from 'react-icons/fi'
+import { FiArrowUpRight, FiCheck, FiCopy, FiPause, FiPlay } from 'react-icons/fi'
 import profile from '@/data/profile.json'
-import { SPOTIFY_STARS_LINK } from '@/components/ui/MusicDock'
+import { SPOTIFY_ALL_THE_STARS } from '@/lib/musicPlayer'
 import styles from '@/styles/sections/StudioStage.module.css'
 
 const HERO_FILTERS = [
@@ -11,33 +11,6 @@ const HERO_FILTERS = [
   { id: 'EDGE & MLOPS', label: 'EDGE & MLOPS' },
   { id: 'APPLIED AI & RL', label: 'AI & ANALYTICS' },
 ]
-
-const TABS = [
-  { id: 'experience', label: 'EXPERIENCE & EDU', icon: FiBriefcase },
-  { id: 'systems', label: 'ALL SYSTEMS (8)', icon: FiCpu },
-  { id: 'credentials', label: 'CREDENTIALS (8)', icon: FiAward },
-]
-
-const GUIDE_LINES = {
-  experience: {
-    tag: 'MINI-RAGHU // 3D GUIDE · CHAPTER 01',
-    copy: 'Tracking my engineering arc from edge runtime development (mlopsde.me) to AI/ML foundations at REVA University.',
-    nextTab: 'systems',
-    nextLabel: 'NEXT: ALL 8 SYSTEMS',
-  },
-  systems: {
-    tag: 'MINI-RAGHU // 3D GUIDE · CHAPTER 02',
-    copy: 'Pointing to all 8 deployed apps & infrastructure pipelines. Click any system card to open its full architecture brief.',
-    nextTab: 'credentials',
-    nextLabel: 'NEXT: 8 CREDENTIALS',
-  },
-  credentials: {
-    tag: 'MINI-RAGHU // 3D GUIDE · CHAPTER 03',
-    copy: 'Verified engineering management, MLOps, Databricks GenAI, and algorithmic credentials with direct verification links.',
-    nextTab: 'experience',
-    nextLabel: 'BACK TO EXPERIENCE',
-  },
-}
 
 export default function StudioStage({
   liveProjects,
@@ -47,18 +20,16 @@ export default function StudioStage({
   onSelectCategory,
   hoveredProject,
   onSelectProject,
-  onOpenPlayer,
+  musicPlaying,
+  onToggleMusic,
 }) {
   const [copied, setCopied] = useState(false)
-  const [tab, setTab] = useState('experience')
-  const [sysCategory, setSysCategory] = useState('ALL')
+  const [indexFilter, setIndexFilter] = useState('ALL')
 
-  const filteredSystems = useMemo(
-    () => (sysCategory === 'ALL' ? allProjects : allProjects.filter((p) => p.category === sysCategory)),
-    [allProjects, sysCategory]
+  const filteredAll = useMemo(
+    () => (indexFilter === 'ALL' ? allProjects : allProjects.filter((p) => p.category === indexFilter)),
+    [allProjects, indexFilter]
   )
-
-  const guide = GUIDE_LINES[tab] || GUIDE_LINES.experience
 
   async function copyEmail() {
     try {
@@ -72,17 +43,12 @@ export default function StudioStage({
 
   return (
     <div className={styles.wrapper}>
-      {/* ── 01. WORKS: Open Spatial Stage + Floating Likeness Avatar ── */}
+      {/* ── 01. WORKS: Pure 6g-studio Bright Perspective Space ── */}
       <section id="works" className={styles.worksSection} aria-label="Featured live projects">
         <div className={styles.worksSticky}>
           <div className={styles.leftTag}>
             <span className={styles.microLabel}>BUILT WITH</span>
-            <div className={styles.techPills}>
-              <span>PYTHON</span>
-              <span>GO</span>
-              <span>K8S</span>
-              <span>PYTORCH</span>
-            </div>
+            <p className={styles.plainStack}>PYTHON · GO · K8S · PYTORCH</p>
             <p className={styles.roleTag}>
               {profile.name.full.toUpperCase()}
               <br />
@@ -134,152 +100,98 @@ export default function StudioStage({
         </div>
       </section>
 
-      {/* ── 02. SYSTEMS: Mini-3D Animated Guide Stage + Experience, All 8 Repos & Credentials ── */}
-      <section id="systems" className={styles.systemsSection} aria-label="Engineering dossier">
-        <div className={styles.systemsSplit}>
-          {/* Left column intentionally open above for 3D Animated Mini-Raghunath */}
-          <div className={styles.guideLane}>
-            <div className={styles.guideBriefing}>
-              <div className={styles.guideHeader}>
-                <span className={styles.pulseDot} aria-hidden="true" />
-                <span>{guide.tag}</span>
-              </div>
-              <p className={styles.guideCopy}>{guide.copy}</p>
-              <button
-                type="button"
-                className={styles.guideNextBtn}
-                onClick={() => setTab(guide.nextTab)}
-              >
-                <span>{guide.nextLabel}</span>
-                <FiArrowRight size={12} />
-              </button>
+      {/* ── 02. INDEX: Clean Swiss Hairline Ledger (All 8 Systems + Experience + Credentials) ── */}
+      <section id="index" className={styles.indexSection} aria-label="Selected systems, experience, and credentials">
+        <div className={styles.indexInner}>
+          <div className={styles.indexHead}>
+            <div>
+              <span className={styles.microLabel}>01 / SELECTED SYSTEMS &amp; INFRASTRUCTURE</span>
+              <h2 className={styles.sectionHeading}>Production deployments &amp; systems work</h2>
+            </div>
+            <div className={styles.indexFilters}>
+              {profile.categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setIndexFilter(cat)}
+                  className={`${styles.idxFilterBtn} ${indexFilter === cat ? styles.idxFilterActive : ''}`}
+                >
+                  {cat === 'ALL' ? `ALL (${allProjects.length})` : cat}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className={styles.dossierCard}>
-            <div className={styles.tabRow} role="tablist" aria-label="Portfolio details">
-              {TABS.map((item) => {
-                const Icon = item.icon
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === item.id}
-                    className={`${styles.tabBtn} ${tab === item.id ? styles.tabActive : ''}`}
-                    onClick={() => setTab(item.id)}
-                  >
-                    <Icon size={13} />
-                    <span>{item.label}</span>
-                  </button>
-                )
-              })}
+          <div className={styles.ledger}>
+            {filteredAll.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className={styles.ledgerRow}
+                onClick={() => onSelectProject(p)}
+              >
+                <span className={styles.rowIdx}>{p.index}</span>
+                <span className={styles.rowMain}>
+                  <strong>{p.title}</strong>
+                  <span>{p.subtitle}</span>
+                </span>
+                <span className={styles.rowStack}>{p.tech.slice(0, 4).join(' · ')}</span>
+                <span className={styles.rowMetric}>{p.metrics?.[0] ? `${p.metrics[0].value} ${p.metrics[0].label}` : p.year}</span>
+                <span className={styles.rowAct}>
+                  {p.linkLabel || 'Inspect'}
+                  <FiArrowUpRight size={13} />
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className={styles.editorialCols}>
+            <div>
+              <span className={styles.microLabel}>02 / EXPERIENCE &amp; EDUCATION</span>
+              <div className={styles.expRows}>
+                {profile.experience.map((exp) => (
+                  <div key={exp.id} className={styles.expRow}>
+                    <div className={styles.expMeta}>
+                      <span>{`${exp.period} – ${exp.periodEnd}`}</span>
+                      <span>{exp.location}</span>
+                    </div>
+                    <h3 className={styles.expTitle}>{exp.role}</h3>
+                    <p className={styles.expOrg}>{exp.company}</p>
+                    <ul className={styles.expList}>
+                      {exp.bullets.map((b) => (
+                        <li key={b}>{b}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            {tab === 'experience' && (
-              <div className={styles.tabBody}>
-                <div className={styles.expList}>
-                  {profile.experience.map((exp) => (
-                    <article key={exp.id} className={styles.expCard}>
-                      <div className={styles.expTop}>
-                        <div>
-                          <h3 className={styles.expRole}>{exp.role}</h3>
-                          <p className={styles.expOrg}>{`${exp.company} · ${exp.location}`}</p>
-                        </div>
-                        <span className={styles.expPeriod}>{`${exp.period} – ${exp.periodEnd}`}</span>
-                      </div>
-                      <ul className={styles.expBullets}>
-                        {exp.bullets.map((b) => (
-                          <li key={b}>{b}</li>
-                        ))}
-                      </ul>
-                    </article>
-                  ))}
-                </div>
-
-                <div className={styles.statsBar}>
-                  {profile.stats.map((s) => (
-                    <div key={s.label} className={styles.statBox}>
-                      <strong>{s.value}</strong>
-                      <span>{s.label}</span>
+            <div>
+              <span className={styles.microLabel}>03 / VERIFIED CREDENTIALS</span>
+              <div className={styles.credList}>
+                {profile.publications.map((pub) => (
+                  <a
+                    key={pub.id}
+                    href={pub.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.credRow}
+                  >
+                    <div>
+                      <strong>{pub.title}</strong>
+                      <span>{`${pub.platform}${pub.year ? ` · ${pub.year}` : ''} — ${pub.desc}`}</span>
                     </div>
-                  ))}
-                </div>
+                    <FiArrowUpRight size={13} />
+                  </a>
+                ))}
               </div>
-            )}
-
-            {tab === 'systems' && (
-              <div className={styles.tabBody}>
-                <div className={styles.sysFilterRow}>
-                  {profile.categories.map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setSysCategory(cat)}
-                      className={`${styles.sysFilterBtn} ${sysCategory === cat ? styles.sysFilterActive : ''}`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-
-                <div className={styles.sysGrid}>
-                  {filteredSystems.map((p) => {
-                    const isRepo = p.link.includes('github.com')
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        className={styles.sysCard}
-                        onClick={() => onSelectProject(p)}
-                      >
-                        <div className={styles.sysCardTop}>
-                          <span className={styles.sysIdx}>{p.index}</span>
-                          <span className={styles.sysKind}>{isRepo ? 'INFRA REPO' : 'LIVE APP'}</span>
-                        </div>
-                        <strong className={styles.sysTitle}>{p.title}</strong>
-                        <span className={styles.sysSub}>{p.subtitle}</span>
-                        <div className={styles.sysFoot}>
-                          <span>{p.metrics?.[0]?.value}</span>
-                          <FiArrowUpRight size={13} />
-                        </div>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
-
-            {tab === 'credentials' && (
-              <div className={styles.tabBody}>
-                <div className={styles.credGrid}>
-                  {profile.publications.map((pub) => (
-                    <a
-                      key={pub.id}
-                      href={pub.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.credCard}
-                    >
-                      <div className={styles.credTop}>
-                        <span className={styles.credIssuer}>{pub.platform}</span>
-                        {pub.year ? <span className={styles.credYear}>{pub.year}</span> : null}
-                      </div>
-                      <strong className={styles.credTitle}>{pub.title}</strong>
-                      <div className={styles.credFoot}>
-                        <span>{pub.desc}</span>
-                        <FiExternalLink size={12} />
-                      </div>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── 03. ABOUT: Asymmetric Bio Flanking White-Clay Likeness Twin ── */}
+      {/* ── 03. ABOUT: White-Clay Twin Flanked by Bio, Stats & Open-Source Pipelines ── */}
       <section id="about" className={styles.aboutSection} aria-label="About Raghunathareddy GR">
         <div className={styles.split}>
           <div className={styles.splitLeft}>
@@ -331,7 +243,7 @@ export default function StudioStage({
         </div>
       </section>
 
-      {/* ── 04. CONTACT: Minimal Action Split Flanking Waving 3D Mini-Guide ── */}
+      {/* ── 04. CONTACT ── */}
       <section id="contact" className={styles.contactSection} aria-label="Contact">
         <div className={styles.split}>
           <div className={styles.splitLeft}>
@@ -371,13 +283,13 @@ export default function StudioStage({
                   </li>
                 ))}
                 <li>
-                  <button type="button" onClick={onOpenPlayer} className={styles.trackAction}>
-                    <span>♫ ALL THE STARS PLAYER</span>
-                    <FiArrowUpRight size={12} />
+                  <button type="button" onClick={onToggleMusic} className={styles.trackAction}>
+                    {musicPlaying ? <FiPause size={12} /> : <FiPlay size={12} />}
+                    <span>{musicPlaying ? 'PAUSE ALL THE STARS' : 'PLAY ALL THE STARS'}</span>
                   </button>
                 </li>
                 <li>
-                  <a href={SPOTIFY_STARS_LINK} target="_blank" rel="noopener noreferrer" className={styles.trackRow}>
+                  <a href={SPOTIFY_ALL_THE_STARS} target="_blank" rel="noopener noreferrer" className={styles.trackRow}>
                     <span>OPEN ON SPOTIFY</span>
                     <FiArrowUpRight size={12} />
                   </a>

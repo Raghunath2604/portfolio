@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import Image from 'next/image'
-import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiTerminal, FiX } from 'react-icons/fi'
+import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiX } from 'react-icons/fi'
 import styles from '@/styles/sections/CaseModal.module.css'
 
 export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
@@ -59,32 +59,22 @@ export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
               />
             </div>
           ) : (
-            <div className={styles.archPanel}>
-              <div className={styles.browserBar}>
-                <span className={styles.dots}><i /><i /><i /></span>
-                <span className={styles.url}>{cleanUrl}</span>
+            <div className={styles.specSheet}>
+              <div className={styles.specHead}>
+                <span>{cleanUrl}</span>
+                <span>{project.year}</span>
               </div>
-              <div className={styles.archBody}>
-                <div className={styles.archHead}>
-                  <FiTerminal size={15} />
-                  <span>{`INFRASTRUCTURE SPEC // ${project.category}`}</span>
-                </div>
-                <div className={styles.archGrid}>
-                  {project.metrics.map((m) => (
-                    <div key={m.label} className={styles.archCard}>
-                      <strong>{m.value}</strong>
-                      <span>{m.label}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className={styles.archStack}>
-                  <span className={styles.archSub}>VERIFIED SYSTEM COMPONENTS</span>
-                  <div className={styles.archTags}>
-                    {project.tech.map((t) => (
-                      <span key={t}>{t}</span>
-                    ))}
+              <div className={styles.specMetrics}>
+                {project.metrics.map((m) => (
+                  <div key={m.label} className={styles.specRow}>
+                    <span>{m.label}</span>
+                    <strong>{m.value}</strong>
                   </div>
-                </div>
+                ))}
+              </div>
+              <div className={styles.specTech}>
+                <span className={styles.specLabel}>STACK</span>
+                <p>{project.tech.join(' · ')}</p>
               </div>
             </div>
           )}
