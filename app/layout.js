@@ -101,6 +101,12 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${instrumentSerif.variable} ${spaceGrotesk.variable} ${geistMono.variable}`}
     >
+      <head>
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-front.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-side.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-back.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-clay.webp" />
+      </head>
       <body suppressHydrationWarning>
         <script
           type="application/ld+json"

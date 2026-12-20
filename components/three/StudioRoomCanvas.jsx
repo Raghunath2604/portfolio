@@ -80,6 +80,10 @@ const AVATAR_FRAG = `
   uniform sampler2D uSide;
   uniform sampler2D uBack;
   uniform sampler2D uClay;
+  uniform float uFrontReady;
+  uniform float uSideReady;
+  uniform float uBackReady;
+  uniform float uClayReady;
   uniform float uWF;
   uniform float uWS;
   uniform float uWB;
@@ -98,15 +102,25 @@ const AVATAR_FRAG = `
     vec4 cb = texture2D(uBack, vUv);
     vec4 cc = texture2D(uClay, vUv);
 
-    float wSum = max(0.0001, uWF + uWS + uWB);
-    vec4 colorPose = (cf * uWF + cs * uWS + cb * uWB) / wSum;
-    float isClay = step(0.5, uClayBlend);
-    vec4 col = mix(colorPose, cc, isClay);
+    float wF = uWF * uFrontReady;
+    float wS = uWS * uSideReady;
+    float wB = uWB * uBackReady;
+    float wSum = wF + wS + wB;
+    vec4 colorPose = wSum > 0.001
+      ? (cf * wF + cs * wS + cb * wB) / wSum
+      : (uFrontReady > 0.5 ? cf : (uSideReady > 0.5 ? cs : cb));
+
+    float colorReady = step(0.5, uFrontReady + uSideReady + uBackReady);
+    float wantClay = step(0.5, uClayBlend);
+    float useClay = wantClay * uClayReady;
+    if (mix(colorReady, uClayReady, wantClay) < 0.5) discard;
+
+    vec4 col = mix(colorPose, cc, useClay);
     float morphFade = abs(uClayBlend * 2.0 - 1.0);
 
     // Subtle crisp neon crimson aura right around the clay red sneaker (echoing 6g-studio About!)
     float redLead = cc.r - max(cc.g, cc.b);
-    float redGlow = smoothstep(0.18, 0.55, redLead) * isClay;
+    float redGlow = smoothstep(0.18, 0.55, redLead) * useClay;
     float pulse = 0.85 + 0.15 * sin(uTime * 2.8);
     col.rgb += vec3(0.32, 0.02, 0.07) * redGlow * pulse;
 
@@ -143,6 +157,7 @@ const CARD_VERT = `
 const CARD_FRAG = `
   precision highp float;
   uniform sampler2D uMap;
+  uniform float uReady;
   uniform float uOpacity;
   uniform float uHover;
   uniform float uActive;
@@ -162,7 +177,9 @@ const CARD_FRAG = `
     float mask = 1.0 - smoothstep(-0.008, 0.014, d);
     if (mask <= 0.01) discard;
 
-    vec3 col = texture2D(uMap, vUv).rgb;
+    vec3 placeholder = mix(vec3(0.955, 0.958, 0.97), vec3(0.10, 0.105, 0.12), uDark);
+    vec3 texCol = texture2D(uMap, vUv).rgb;
+    vec3 col = mix(placeholder, texCol, uReady);
     float lum = dot(col, vec3(0.299, 0.587, 0.114));
     col = mix(vec3(lum) * 0.94, col, mix(0.24, 1.0, uActive));
     col -= vec3(vEdge * 0.045);
@@ -268,22 +285,22 @@ function buildSpecPlateTexture(project) {
 
   const metrics = project.metrics || []
   metrics.slice(0, 3).forEach((m, i) => {
-    const x = 58 + i * 288
+    const x = 54 + i * 282
     ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(17,17,19,0.12)'
     ctx.beginPath()
     ctx.moveTo(x, 305)
-    ctx.lineTo(x + 250, 305)
+    ctx.lineTo(x + 240, 305)
     ctx.stroke()
 
     const val = String(m.value || '')
-    const px = val.length > 10 ? 34 : val.length > 7 ? 42 : 50
+    const px = val.length > 10 ? 32 : val.length > 7 ? 40 : 48
     ctx.fillStyle = dark ? '#ffffff' : '#111113'
     ctx.font = `bold ${px}px monospace`
-    ctx.fillText(val, x, 376, 250)
+    ctx.fillText(val, x, 376, 236)
 
     ctx.fillStyle = dark ? 'rgba(244,244,246,0.58)' : 'rgba(17,17,19,0.58)'
-    ctx.font = '21px monospace'
-    ctx.fillText(String(m.label || '').toUpperCase(), x, 418, 250)
+    ctx.font = '20px monospace'
+    ctx.fillText(String(m.label || '').toUpperCase(), x, 418, 236)
   })
 
   ctx.fillStyle = dark ? 'rgba(244,244,246,0.55)' : 'rgba(17,17,19,0.55)'
@@ -428,33 +445,32 @@ export default function StudioRoomCanvas({
 
     // ── Multi-Angle 360° Free-Falling Avatar (Front / Side / Back / Porcelain Clay) ──
     const loader = new THREE.TextureLoader()
-    const loadTex = (url) => {
-      const t = loader.load(url)
+    const loadTex = (url, onReady) => {
+      const t = loader.load(url, () => { onReady?.() })
       t.colorSpace = THREE.SRGBColorSpace
       t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
       return t
     }
-    const texFront = loadTex('/assets/fall-front.png')
-    const texSide = loadTex('/assets/fall-side.png')
-    const texBack = loadTex('/assets/fall-back.png')
-    const texClay = loadTex('/assets/fall-clay.png')
 
     const avatarGroup = new THREE.Group()
     scene.add(avatarGroup)
 
-    // Normalized 1024x1280 (aspect 0.8) transparent canvases!
+    // Normalized 0.8 aspect transparent WebP cutouts (~50KB each for instant paint!)
     const avatarGeo = new THREE.PlaneGeometry(4.0, 5.0, 28, 36)
     const avatarMat = new THREE.ShaderMaterial({
       vertexShader: AVATAR_VERT,
       fragmentShader: AVATAR_FRAG,
       transparent: true,
       depthWrite: true,
-      alphaTest: 0.02,
       uniforms: {
-        uFront: { value: texFront },
-        uSide: { value: texSide },
-        uBack: { value: texBack },
-        uClay: { value: texClay },
+        uFront: { value: null },
+        uSide: { value: null },
+        uBack: { value: null },
+        uClay: { value: null },
+        uFrontReady: { value: 0 },
+        uSideReady: { value: 0 },
+        uBackReady: { value: 0 },
+        uClayReady: { value: 0 },
         uWF: { value: 1 },
         uWS: { value: 0 },
         uWB: { value: 0 },
@@ -466,6 +482,16 @@ export default function StudioRoomCanvas({
         uMouseX: { value: 0 },
       },
     })
+
+    const texFront = loadTex('/assets/fall-front.webp', () => { avatarMat.uniforms.uFrontReady.value = 1 })
+    const texSide = loadTex('/assets/fall-side.webp', () => { avatarMat.uniforms.uSideReady.value = 1 })
+    const texBack = loadTex('/assets/fall-back.webp', () => { avatarMat.uniforms.uBackReady.value = 1 })
+    const texClay = loadTex('/assets/fall-clay.webp', () => { avatarMat.uniforms.uClayReady.value = 1 })
+    avatarMat.uniforms.uFront.value = texFront
+    avatarMat.uniforms.uSide.value = texSide
+    avatarMat.uniforms.uBack.value = texBack
+    avatarMat.uniforms.uClay.value = texClay
+
     const avatarMesh = new THREE.Mesh(avatarGeo, avatarMat)
     avatarGroup.add(avatarMesh)
 
@@ -495,23 +521,15 @@ export default function StudioRoomCanvas({
     const cardGeo = new THREE.PlaneGeometry(cardW, cardH, 22, 14)
     const HEIGHT_SPAN = 12.2
 
-    const createdSpecTextures = []
     const cardItems = projects.map((proj, i) => {
-      let tex
-      if (proj.image) {
-        tex = loadTex(proj.image)
-      } else {
-        tex = buildSpecPlateTexture(proj)
-        createdSpecTextures.push(tex)
-      }
-
       const mat = new THREE.ShaderMaterial({
         vertexShader: CARD_VERT,
         fragmentShader: CARD_FRAG,
         transparent: true,
         side: THREE.DoubleSide,
         uniforms: {
-          uMap: { value: tex },
+          uMap: { value: null },
+          uReady: { value: proj.image ? 0 : 1 },
           uBend: { value: 0.22 },
           uHover: { value: 0 },
           uActive: { value: 1 },
@@ -523,6 +541,15 @@ export default function StudioRoomCanvas({
           uSize: { value: new THREE.Vector2(cardW, cardH) },
         },
       })
+
+      let tex
+      if (proj.image) {
+        const webpUrl = proj.image.replace(/\.png$/i, '.webp')
+        tex = loadTex(webpUrl, () => { mat.uniforms.uReady.value = 1 })
+      } else {
+        tex = buildSpecPlateTexture(proj)
+      }
+      mat.uniforms.uMap.value = tex
 
       const mesh = new THREE.Mesh(cardGeo, mat)
       mesh.userData = { index: i, project: proj }
@@ -716,7 +743,7 @@ export default function StudioRoomCanvas({
       avatarMat.uniforms.uVelocity.value = vel
       avatarMat.uniforms.uMouseX.value = mouseSmooth.x
 
-      glowMat.opacity = (targetClayBlend > 0.5 ? 1 : 0) * avatarVis * (0.65 + 0.25 * Math.sin(t * 2.8))
+      glowMat.opacity = (targetClayBlend > 0.5 && avatarMat.uniforms.uClayReady.value > 0.5 ? 1 : 0) * avatarVis * (0.65 + 0.25 * Math.sin(t * 2.8))
 
       // Raycasting on flying 3D poster plates (only when #works helix is visible)
       const worksFade = Math.min(1, wWorks * 1.2)
