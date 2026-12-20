@@ -7,8 +7,8 @@
   "email": "raghunathareddygr94@gmail.com",
   "phone": "+91-8660735943",
   "siteDomain": "raghunath-portfolio-beta.vercel.app",
-  "tagline": "Applied ML, recommender systems, experimentation, and edge infrastructure built for production.",
-  "description": "Machine Learning & Data Analytics Engineer in Bengaluru building two-stage recommender systems, leakage-free financial analytics, offline-first Go edge MLOps runtimes, and PyTorch RL benchmarks.",
+  "tagline": "ML, recommender systems, data pipelines, and Go edge tooling.",
+  "description": "Raghunathareddy GR — B.Tech AI/ML student in Bengaluru building recommender systems, mutual fund analytics, Go edge MLOps tooling, and PyTorch RL benchmarks.",
   "roles": {
     "short": "ML & Data Analytics Engineer",
     "detailed": "Applied ML · Recommender Systems · Experimentation · Edge MLOps"
@@ -20,8 +20,8 @@
     "availability": "Bengaluru / Remote"
   },
   "available": true,
-  "bio": "Machine Learning & Data Analytics Engineer (B.Tech AI/ML at REVA University, Expected 2027, CGPA 8.2/10) specializing in production machine learning, recommender systems, statistical experimentation, and MLOps. Delivered Bluestock (Jun–Dec 2026) validating 654,683 daily AMFI NAVs with leakage-free walk-forward modeling, a Two-Stage Recommendation Engine hitting +79% NDCG@10 and 3.3 ms p50 latency on 1.70M behavioral events, offline-first Go edge tooling (7.4 MB agent, 95.7% smaller delta OTA updates), and PyTorch RL robustness pipelines (53% to 73% retention).",
-  "thesis": "Models only matter once they survive time splits, cold-start traffic, and real latency budgets.",
+  "bio": "I'm Raghunath, a B.Tech AI/ML student at REVA University in Bengaluru (2027, CGPA 8.2/10). I built mutual fund analytics at Bluestock (Jun–Dec 2026), a two-stage recommender on 1.70M RetailRocket events, a 7.4 MB Go edge runtime at mlopsde.me, and RL robustness tests in PyTorch.",
+  "thesis": "Plain engineering notes, real metrics, working links.",
   "stats": [
     { "value": "1.70M", "label": "RetailRocket Events" },
     { "value": "+79%", "label": "NDCG@10 Lift" },

@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
-  FiArrowDown,
   FiArrowUpRight,
   FiCheck,
   FiCopy,
@@ -18,9 +17,10 @@ import { SPOTIFY_ALL_THE_STARS } from '@/lib/musicPlayer'
 import styles from '@/styles/sections/StudioStage.module.css'
 
 const HERO_FILTERS = [
-  { id: 'ALL', label: 'ALL WORK' },
+  { id: 'ALL', label: 'FEATURED WORK' },
   { id: 'RECSYS & AI', label: 'RECSYS & AI' },
   { id: 'EDGE & MLOPS', label: 'EDGE & MLOPS' },
+  { id: 'K8S & DATA', label: 'K8S & DATA' },
   { id: 'RL RESEARCH', label: 'RL RESEARCH' },
 ]
 
@@ -37,7 +37,6 @@ export default function StudioStage({
   onSelectCategory,
   hoveredProject,
   onSelectProject,
-  onNavigate,
   musicPlaying,
   onToggleMusic,
 }) {
@@ -66,32 +65,38 @@ export default function StudioStage({
 
   return (
     <div className={styles.wrapper}>
-      {/* ── 01. WORKS: 3D Orbital Hero (Color Avatar + 6 Orbiting Website Plates) ── */}
-      <section id="works" className={styles.worksSection} aria-label="Introduction and 3D work gallery">
+      {/* ── 01. WORKS: Pure 6g-studio Free-Falling 360° Vortex Runway (240vh) ── */}
+      <section id="works" className={styles.worksSection} aria-label="3D free-falling portfolio vortex">
         <div className={styles.worksSticky}>
-          <div className={styles.heroTopRow}>
-            <div className={styles.heroIdentity}>
-              <span className={styles.microLabel}>
-                BENGALURU · B.TECH AI/ML &apos;27 · CGPA 8.2
-              </span>
-              <h1 className={styles.heroName}>{profile.name.full}</h1>
-              <p className={styles.heroRole}>{profile.roles.detailed}</p>
+          <div className={styles.leftBare}>
+            <span className={styles.microLabel}>PORTFOLIO</span>
+            <p className={styles.bareName}>{profile.name.full.toUpperCase()}</p>
+            <p className={styles.bareMeta}>BENGALURU · AI/ML &apos;27</p>
+            <div className={styles.bareLinks}>
+              <Link href="/cascade" className={styles.bareLink}>
+                <span>CASCADE DEMO</span>
+                <FiArrowUpRight size={11} />
+              </Link>
+              <a href="https://www.mlopsde.me" target="_blank" rel="noopener noreferrer" className={styles.bareLink}>
+                <span>MLOPSDE.ME</span>
+                <FiArrowUpRight size={11} />
+              </a>
             </div>
-
-            <nav className={styles.rightFilter} aria-label="Filter orbiting projects">
-              {HERO_FILTERS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  className={`${styles.filterBtn} ${activeCategory === opt.id ? styles.filterActive : ''}`}
-                  onClick={() => onSelectCategory(opt.id)}
-                >
-                  <span className={styles.tri} aria-hidden="true">▸</span>
-                  <span>{opt.label}</span>
-                </button>
-              ))}
-            </nav>
           </div>
+
+          <nav className={styles.rightFilter} aria-label="Filter flying projects">
+            {HERO_FILTERS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className={`${styles.filterBtn} ${activeCategory === opt.id ? styles.filterActive : ''}`}
+                onClick={() => onSelectCategory(opt.id)}
+              >
+                <span className={styles.tri} aria-hidden="true">▸</span>
+                <span>{opt.label}</span>
+              </button>
+            ))}
+          </nav>
 
           {hoveredProject && (
             <button
@@ -106,69 +111,80 @@ export default function StudioStage({
             </button>
           )}
 
-          <div className={styles.heroFooterStack}>
-            <div className={styles.heroBottomRow}>
-              <div className={styles.heroActions}>
-                <button
-                  type="button"
-                  className={styles.primaryCta}
-                  onClick={() => onNavigate('work')}
-                >
-                  <span>Explore Work</span>
-                  <FiArrowDown size={13} />
-                </button>
-                <Link href="/cascade" className={styles.ghostCta}>
-                  <span>Open RecSys Console</span>
-                  <FiArrowUpRight size={13} />
-                </Link>
-              </div>
+          <div className={styles.mobileLinks}>
+            {liveProjects.slice(0, 4).map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className={styles.mobileChip}
+                onClick={() => onSelectProject(p)}
+              >
+                {p.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
 
-              <div className={styles.heroStats} aria-label="Key engineering metrics">
-                {profile.stats.map((s) => (
-                  <div key={s.label} className={styles.heroStatItem}>
-                    <strong>{s.value}</strong>
-                    <span>{s.label}</span>
-                  </div>
-                ))}
-              </div>
+      {/* ── 02. ABOUT: Pure 6g-studio Luminous White-Clay Centerpiece (NO boxes!) ── */}
+      <section id="about" className={styles.aboutSection} aria-label="About Raghunathareddy GR">
+        <div className={styles.aboutGrid}>
+          <div className={styles.aboutColLeft}>
+            <div className={styles.floatBlock}>
+              <span className={styles.bracketLabel}>[ABOUT]</span>
+              <p className={styles.aboutLead}>
+                I&apos;M RAGHUNATH, A B.TECH AI/ML STUDENT AT REVA UNIVERSITY IN BENGALURU (CGPA 8.2, 2027).
+                I WORK ON RECOMMENDER SYSTEMS, DATA PIPELINES, AND EDGE MLOPS — MOSTLY IN PYTHON, GO, AND PYTORCH.
+              </p>
             </div>
 
-            <div className={styles.mobileLinks}>
-              {liveProjects.slice(0, 4).map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={styles.mobileChip}
-                  onClick={() => onSelectProject(p)}
-                >
-                  {p.title}
-                </button>
-              ))}
+            <div className={`${styles.floatBlock} ${styles.staggerRight}`}>
+              <span className={styles.bracketLabel}>[EXPERIENCE]</span>
+              <ul className={styles.cascadeList}>
+                <li>BLUESTOCK · INTERN (JUN–DEC 2026)</li>
+                <li className={styles.step1}>MLOPS.DEV · CREATOR</li>
+                <li className={styles.step2}>CAREER-OPS · PR #5404</li>
+                <li className={styles.step3}>REVA UNIVERSITY · 2023–2027</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className={styles.aboutCenterSpacer} aria-hidden="true" />
+
+          <div className={styles.aboutColRight}>
+            <div className={styles.floatBlock}>
+              <span className={styles.bracketLabel}>[NUMBERS]</span>
+              <ul className={styles.cascadeListRight}>
+                <li>1.70M EVENTS</li>
+                <li>654,683 NAV ROWS</li>
+                <li>7.4 MB GO BINARY</li>
+                <li>3.3 MS P50 LATENCY</li>
+              </ul>
+            </div>
+
+            <div className={`${styles.floatBlock} ${styles.staggerLeft}`}>
+              <span className={styles.bracketLabel}>[CLUBS &amp; STACK]</span>
+              <ul className={styles.cascadeListRight}>
+                <li>VP, AIMI × AERO</li>
+                <li>AWS CLUB &amp; GDG</li>
+                <li>PYTHON · GO · SQL · JAVA</li>
+                <li>PYTORCH · LIGHTGBM · QDRANT</li>
+                <li>REDIS · DOCKER · K8S</li>
+              </ul>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── 02. WORK: Alternating Editorial Case Studies with 3D Frame Perspective ── */}
-      <section id="work" className={styles.workSection} aria-label="Featured engineering case studies">
+      {/* ── 03. WORK: Alternating Featured Case Studies ── */}
+      <section id="work" className={styles.workSection} aria-label="Selected projects">
         <div className={styles.sectionInner}>
           <div className={styles.sectionMasthead}>
             <div>
-              <span className={styles.microLabel}>01 / FEATURED CASE STUDIES</span>
-              <h2 className={styles.displayHeading}>
-                Systems measured against time splits, cold starts &amp; real budgets.
-              </h2>
+              <span className={styles.microLabel}>WORK</span>
+              <h2 className={styles.displayHeading}>Four projects</h2>
             </div>
-            <p className={styles.thesisCopy}>{profile.thesis}</p>
-          </div>
-
-          <div className={styles.mobileStatsBar}>
-            {profile.stats.map((s) => (
-              <div key={s.label} className={styles.mobileStatCell}>
-                <strong>{s.value}</strong>
-                <span>{s.label}</span>
-              </div>
-            ))}
+            <p className={styles.thesisCopy}>Click any screenshot for the full breakdown, metrics, and links.</p>
           </div>
 
           <div className={styles.caseStack}>
@@ -225,11 +241,11 @@ export default function StudioStage({
 
                     <div className={styles.caseNotes}>
                       <div className={styles.noteBlock}>
-                        <span className={styles.noteLabel}>PROBLEM</span>
+                        <span className={styles.noteLabel}>WHY</span>
                         <p>{proj.problem}</p>
                       </div>
                       <div className={styles.noteBlock}>
-                        <span className={styles.noteLabel}>ARCHITECTURE</span>
+                        <span className={styles.noteLabel}>BUILD</span>
                         <p>{proj.architecture}</p>
                       </div>
                     </div>
@@ -282,83 +298,13 @@ export default function StudioStage({
         </div>
       </section>
 
-      {/* ── 03. EXPERIENCE: Timeline & Leadership Flanking Right-Corridor White-Clay Twin ── */}
-      <section
-        id="experience"
-        className={styles.experienceSection}
-        aria-label="Experience, education, and leadership"
-      >
-        <div className={styles.corridorGrid}>
-          <div className={styles.corridorLeft}>
-            <div className={styles.expCard}>
-              <div className={styles.expIntro}>
-                <span className={styles.microLabel}>02 / EXPERIENCE, EDUCATION &amp; LEADERSHIP</span>
-                <h2 className={styles.sectionHeading}>Track record in applied ML &amp; systems</h2>
-                <p className={styles.bioText}>{profile.bio}</p>
-              </div>
-
-              <div className={styles.timeline}>
-                {profile.experience.map((exp) => (
-                  <article key={exp.id} className={styles.timelineItem}>
-                    <div className={styles.timelineMeta}>
-                      <span>{`${exp.period} – ${exp.periodEnd}`}</span>
-                      <span>{exp.location}</span>
-                    </div>
-                    <div className={styles.timelineHead}>
-                      <div>
-                        <h3 className={styles.expRole}>{exp.role}</h3>
-                        <p className={styles.expOrg}>{exp.company}</p>
-                      </div>
-                      {exp.link && (
-                        <a
-                          href={exp.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={styles.expExtLink}
-                        >
-                          <span>Visit</span>
-                          <FiArrowUpRight size={12} />
-                        </a>
-                      )}
-                    </div>
-                    <ul className={styles.expBullets}>
-                      {exp.bullets.map((b) => (
-                        <li key={b}>{b}</li>
-                      ))}
-                    </ul>
-                  </article>
-                ))}
-              </div>
-
-              <div className={styles.leadershipBlock}>
-                <span className={styles.microLabel}>LEADERSHIP &amp; COMMUNITY</span>
-                <div className={styles.leadershipGrid}>
-                  {profile.leadership.map((item) => (
-                    <div key={item.title} className={styles.leadershipItem}>
-                      <strong>{item.title}</strong>
-                      <p>{item.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className={styles.corridorRight} aria-hidden="true">
-            <span className={styles.twinCaption}>
-              {profile.name.full.toUpperCase()} · BENGALURU
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 04. INDEX: Full 10-Project Ledger, 4-Col Skills Matrix & 8 Certifications ── */}
-      <section id="index" className={styles.indexSection} aria-label="Project archive, skills, and certifications">
+      {/* ── 04. INDEX: Complete 10-Project Ledger + Experience Detail + Skills + Certs ── */}
+      <section id="index" className={styles.indexSection} aria-label="Project archive, experience, skills, and certifications">
         <div className={styles.sectionInner}>
           <div className={styles.indexHead}>
             <div>
-              <span className={styles.microLabel}>03 / COMPLETE ARCHIVE ({allProjects.length} SYSTEMS)</span>
-              <h2 className={styles.sectionHeading}>Production deployments, pipelines &amp; research</h2>
+              <span className={styles.microLabel}>INDEX</span>
+              <h2 className={styles.sectionHeading}>{`All projects (${allProjects.length})`}</h2>
             </div>
             <div className={styles.indexFilters}>
               {profile.categories.map((cat) => (
@@ -402,11 +348,62 @@ export default function StudioStage({
             ))}
           </div>
 
-          <div className={styles.skillsSection}>
-            <div className={styles.subHead}>
-              <span className={styles.microLabel}>04 / TECHNICAL STACK</span>
-              <h3 className={styles.subHeading}>Tools &amp; engineering disciplines</h3>
+          <div className={styles.expDetailsGrid}>
+            <div>
+              <span className={styles.microLabel}>EXPERIENCE</span>
+              <div className={styles.expRows}>
+                {profile.experience.map((exp) => (
+                  <article key={exp.id} className={styles.expRow}>
+                    <div className={styles.expMeta}>
+                      <span>{`${exp.period} – ${exp.periodEnd}`}</span>
+                      <span>{exp.location}</span>
+                    </div>
+                    <h3 className={styles.expRole}>{exp.role}</h3>
+                    <p className={styles.expOrg}>{exp.company}</p>
+                    <ul className={styles.expBullets}>
+                      {exp.bullets.map((b) => (
+                        <li key={b}>{b}</li>
+                      ))}
+                    </ul>
+                  </article>
+                ))}
+              </div>
             </div>
+
+            <div>
+              <span className={styles.microLabel}>{`CERTIFICATES (${profile.publications.length})`}</span>
+              <div className={styles.credList}>
+                {profile.publications.map((pub) => (
+                  <a
+                    key={pub.id}
+                    href={pub.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.credRow}
+                  >
+                    <div>
+                      <strong>{pub.title}</strong>
+                      <span>{`${pub.platform}${pub.year ? ` · ${pub.year}` : ''} — ${pub.desc}`}</span>
+                    </div>
+                    <FiArrowUpRight size={13} />
+                  </a>
+                ))}
+              </div>
+
+              <div className={styles.leadMini}>
+                <span className={styles.microLabel}>LEADERSHIP &amp; COMMUNITY</span>
+                {profile.leadership.map((l) => (
+                  <div key={l.title} className={styles.leadMiniRow}>
+                    <strong>{l.title}</strong>
+                    <p>{l.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.skillsSection}>
+            <span className={styles.microLabel}>SKILLS</span>
             <div className={styles.skillsGrid}>
               {profile.skills.map((group) => (
                 <div key={group.group} className={styles.skillCol}>
@@ -420,106 +417,71 @@ export default function StudioStage({
               ))}
             </div>
           </div>
-
-          <div className={styles.certsSection}>
-            <div className={styles.subHead}>
-              <span className={styles.microLabel}>05 / VERIFIED CERTIFICATIONS ({profile.publications.length})</span>
-              <h3 className={styles.subHeading}>Credentials &amp; specializations</h3>
-            </div>
-            <div className={styles.credGrid}>
-              {profile.publications.map((pub) => (
-                <a
-                  key={pub.id}
-                  href={pub.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.credRow}
-                >
-                  <div>
-                    <strong>{pub.title}</strong>
-                    <span>{`${pub.platform}${pub.year ? ` · ${pub.year}` : ''} — ${pub.desc}`}</span>
-                  </div>
-                  <FiArrowUpRight size={13} />
-                </a>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* ── 05. CONTACT: Closing Horizon + Right-Corridor Clay Companion ── */}
+      {/* ── 05. CONTACT: Open Floating Closing (NO white card box!) ── */}
       <section id="contact" className={styles.contactSection} aria-label="Contact information">
-        <div className={styles.corridorGrid}>
-          <div className={styles.corridorLeft}>
-            <div className={styles.contactCard}>
-              <span className={styles.microLabel}>06 / CONTACT</span>
-              <h2 className={styles.contactTitle}>
-                Let&apos;s build ML systems
-                <br />
-                that hold up.
-              </h2>
-              <p className={styles.contactNote}>
-                Available for ML Engineering, Recommender Systems, Data Analytics &amp; Edge MLOps roles in Bengaluru or remote.
-              </p>
+        <div className={styles.contactBareGrid}>
+          <div className={styles.contactLeft}>
+            <span className={styles.bracketLabel}>[CONTACT]</span>
+            <h2 className={styles.contactTitle}>GET IN TOUCH.</h2>
+            <p className={styles.contactNote}>
+              Looking for ML, analytics, or backend roles in Bengaluru or remote.
+            </p>
+            <div className={styles.contactBtns}>
+              <button type="button" onClick={copyEmail} className={styles.primaryAction}>
+                <span>{copied ? 'EMAIL COPIED' : 'COPY EMAIL'}</span>
+                {copied ? <FiCheck size={14} /> : <FiCopy size={14} />}
+              </button>
+              <a href={`mailto:${profile.email}`} className={styles.ghostAction}>
+                <span>SEND EMAIL</span>
+                <FiArrowUpRight size={14} />
+              </a>
+              <a href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`} className={styles.ghostAction}>
+                <FiPhone size={13} />
+                <span>{profile.phone}</span>
+              </a>
+            </div>
+            <p className={styles.emailTxt}>{profile.email}</p>
 
-              <div className={styles.contactBtns}>
-                <button type="button" onClick={copyEmail} className={styles.primaryAction}>
-                  <span>{copied ? 'EMAIL COPIED' : 'COPY EMAIL'}</span>
-                  {copied ? <FiCheck size={14} /> : <FiCopy size={14} />}
-                </button>
-                <a href={`mailto:${profile.email}`} className={styles.ghostAction}>
-                  <span>SEND EMAIL</span>
-                  <FiArrowUpRight size={14} />
-                </a>
-                <a
-                  href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`}
-                  className={styles.ghostAction}
-                >
-                  <FiPhone size={13} />
-                  <span>{profile.phone}</span>
-                </a>
-              </div>
-
-              <p className={styles.emailTxt}>{profile.email}</p>
-
-              <div className={styles.contactLinksRow}>
-                {profile.socials.map((s) =>
-                  s.href.startsWith('/') ? (
-                    <Link key={s.label} href={s.href} className={styles.inlineLink}>
-                      <span>{s.label.toUpperCase()}</span>
-                      <FiArrowUpRight size={12} />
-                    </Link>
-                  ) : (
-                    <a
-                      key={s.label}
-                      href={s.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.inlineLink}
-                    >
-                      <span>{s.label.toUpperCase()}</span>
-                      <FiArrowUpRight size={12} />
-                    </a>
-                  )
-                )}
-                <button type="button" onClick={onToggleMusic} className={styles.trackAction}>
-                  {musicPlaying ? <FiPause size={12} /> : <FiPlay size={12} />}
-                  <span>{musicPlaying ? 'PAUSE ALL THE STARS' : 'PLAY ALL THE STARS'}</span>
-                </button>
-                <a
-                  href={SPOTIFY_ALL_THE_STARS}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.trackRow}
-                >
-                  <span>SPOTIFY</span>
-                  <FiArrowUpRight size={12} />
-                </a>
-              </div>
+            <div className={styles.contactLinksRow}>
+              {profile.socials.map((s) =>
+                s.href.startsWith('/') ? (
+                  <Link key={s.label} href={s.href} className={styles.inlineLink}>
+                    <span>{s.label.toUpperCase()}</span>
+                    <FiArrowUpRight size={12} />
+                  </Link>
+                ) : (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.inlineLink}
+                  >
+                    <span>{s.label.toUpperCase()}</span>
+                    <FiArrowUpRight size={12} />
+                  </a>
+                )
+              )}
+              <button type="button" onClick={onToggleMusic} className={styles.trackAction}>
+                {musicPlaying ? <FiPause size={12} /> : <FiPlay size={12} />}
+                <span>{musicPlaying ? 'PAUSE ALL THE STARS' : 'PLAY ALL THE STARS'}</span>
+              </button>
+              <a
+                href={SPOTIFY_ALL_THE_STARS}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.trackRow}
+              >
+                <span>SPOTIFY</span>
+                <FiArrowUpRight size={12} />
+              </a>
             </div>
           </div>
 
-          <div className={styles.corridorRight} aria-hidden="true" />
+          <div className={styles.aboutCenterSpacer} aria-hidden="true" />
         </div>
       </section>
     </div>

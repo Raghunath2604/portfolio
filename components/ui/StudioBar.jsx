@@ -7,8 +7,8 @@ import styles from '@/styles/ui/StudioBar.module.css'
 
 const VIEWS = [
   { id: 'works', label: 'WORKS', short: 'WORKS' },
+  { id: 'about', label: 'ABOUT', short: 'ABOUT' },
   { id: 'work', label: 'WORK', short: 'WORK' },
-  { id: 'experience', label: 'EXPERIENCE', short: 'EXP' },
   { id: 'index', label: 'INDEX', short: 'INDEX' },
   { id: 'contact', label: 'CONTACT', short: 'CONTACT' },
 ]
@@ -123,7 +123,7 @@ export default function StudioBar({
         <span className={styles.copy}>{`2026 © ${profile.name.full.toUpperCase()}`}</span>
 
         <span className={styles.hint}>
-          {activeView === 'works' ? 'DRAG TO ORBIT · SCROLL TO EXPLORE' : 'SCROLL THROUGH CHAPTERS'}
+          {activeView === 'works' ? 'DRAG TO SPIN · SCROLL TO FALL' : 'SCROLL THROUGH CHAPTERS'}
         </span>
 
         <button

@@ -16,8 +16,9 @@ const StudioRoomCanvas = dynamic(() => import('@/components/three/StudioRoomCanv
 export default function Home() {
   const lenisRef = useRef(null)
   const scrollProgressRef = useRef(0)
+  const worksLocalRef = useRef(0)
   const scrollVelocityRef = useRef(0)
-  const sectionWeightsRef = useRef({ works: 1, work: 0, experience: 0, index: 0, contact: 0 })
+  const sectionWeightsRef = useRef({ works: 1, about: 0, work: 0, index: 0, contact: 0 })
   const progressBarRef = useRef(null)
 
   const [activeCategory, setActiveCategory] = useState('ALL')
@@ -39,10 +40,6 @@ export default function Home() {
     () => profile.projects.filter((p) => !p.link.includes('github.com')),
     []
   )
-  const orbitProjects = useMemo(
-    () => profile.projects.filter((p) => Boolean(p.image)).slice(0, 6),
-    []
-  )
 
   useEffect(() => {
     document.documentElement.dataset.theme = themeMode
@@ -55,7 +52,7 @@ export default function Home() {
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const lenis = new Lenis({
-      lerp: reduced ? 1 : 0.1,
+      lerp: reduced ? 1 : 0.095,
       smoothWheel: !reduced,
       wheelMultiplier: 0.95,
     })
@@ -78,15 +75,22 @@ export default function Home() {
       }
 
       const wEl = document.getElementById('works')
+      const aEl = document.getElementById('about')
       const wkEl = document.getElementById('work')
-      const eEl = document.getElementById('experience')
       const iEl = document.getElementById('index')
       const cEl = document.getElementById('contact')
 
+      // Local normalized progress (0 -> 1) strictly across the 240vh #works falling runway
+      if (wEl) {
+        const wr = wEl.getBoundingClientRect()
+        const runway = Math.max(1, wr.height - vh)
+        worksLocalRef.current = Math.max(0, Math.min(1, -wr.top / runway))
+      }
+
       sectionWeightsRef.current = {
         works: overlapRatio(wEl, vh),
+        about: overlapRatio(aEl, vh),
         work: overlapRatio(wkEl, vh),
-        experience: overlapRatio(eEl, vh),
         index: overlapRatio(iEl, vh),
         contact: overlapRatio(cEl, vh),
       }
@@ -96,10 +100,10 @@ export default function Home() {
         setActiveView('contact')
       } else if (iEl && iEl.getBoundingClientRect().top <= mid) {
         setActiveView('index')
-      } else if (eEl && eEl.getBoundingClientRect().top <= mid) {
-        setActiveView('experience')
       } else if (wkEl && wkEl.getBoundingClientRect().top <= mid) {
         setActiveView('work')
+      } else if (aEl && aEl.getBoundingClientRect().top <= mid) {
+        setActiveView('about')
       } else {
         setActiveView('works')
       }
@@ -107,13 +111,13 @@ export default function Home() {
 
     lenis.on('scroll', (e) => {
       const v = typeof e?.velocity === 'number' ? e.velocity : 0
-      scrollVelocityRef.current = Math.max(-1.4, Math.min(1.4, v * 0.06))
+      scrollVelocityRef.current = Math.max(-1.6, Math.min(1.6, v * 0.068))
       updateScroll()
     })
 
     let rafId = 0
     const frame = (t) => {
-      scrollVelocityRef.current *= 0.88
+      scrollVelocityRef.current *= 0.89
       lenis.raf(t)
       rafId = requestAnimationFrame(frame)
     }
@@ -174,13 +178,14 @@ export default function Home() {
       <StudioCursor label={hoveredProject ? 'OPEN' : ''} />
 
       <StudioRoomCanvas
-        projects={orbitProjects}
+        projects={allProjects}
         activeCategory={activeCategory}
         zeroGravity={zeroGravity}
         themeMode={themeMode}
         onSelectProject={setSelectedProject}
         onHoverProject={setHoveredProject}
         scrollProgressRef={scrollProgressRef}
+        worksLocalRef={worksLocalRef}
         scrollVelocityRef={scrollVelocityRef}
         sectionWeightsRef={sectionWeightsRef}
       />
@@ -215,7 +220,6 @@ export default function Home() {
         onSelectCategory={setActiveCategory}
         hoveredProject={hoveredProject}
         onSelectProject={setSelectedProject}
-        onNavigate={handleNavigate}
         musicPlaying={musicState.playing}
         onToggleMusic={handleToggleMusic}
       />

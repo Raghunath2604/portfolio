@@ -92,7 +92,7 @@ export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
               {project.problem && (
                 <div style={{ borderTop: '1px solid var(--line)', paddingTop: 12, marginBottom: 12 }}>
                   <span style={{ fontFamily: 'var(--font-geist-mono), monospace', fontSize: '0.6rem', color: 'var(--ink-muted)', letterSpacing: '0.12em' }}>
-                    PROBLEM &amp; ARCHITECTURE
+                    HOW IT WORKS
                   </span>
                   <p style={{ fontSize: '0.8rem', lineHeight: 1.55, marginTop: 4, opacity: 0.85 }}>
                     {project.architecture || project.problem}
