@@ -2,7 +2,7 @@
   min-height: 100svh;
   background: #edf1f7;
   color: #0f172a;
-  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-family: var(--font-archivo), system-ui, sans-serif;
   padding: 16px clamp(14px, 3vw, 32px) 48px;
 }
 

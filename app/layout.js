@@ -19,22 +19,6 @@ const archivo = Archivo({
   display: 'swap',
 })
 
-const instrumentSerif = localFont({
-  src: [
-    { path: './fonts/instrument-serif-normal.woff2', weight: '400', style: 'normal' },
-    { path: './fonts/instrument-serif-italic.woff2', weight: '400', style: 'italic' },
-  ],
-  variable: '--font-instrument-serif',
-  display: 'swap',
-})
-
-const spaceGrotesk = localFont({
-  src: './fonts/space-grotesk-normal.woff2',
-  weight: '400 700',
-  variable: '--font-space-grotesk',
-  display: 'swap',
-})
-
 const geistMono = localFont({
   src: './fonts/geist-mono-normal.woff2',
   weight: '400 600',
@@ -114,13 +98,10 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${michroma.variable} ${archivo.variable} ${instrumentSerif.variable} ${spaceGrotesk.variable} ${geistMono.variable}`}
+      className={`${michroma.variable} ${archivo.variable} ${geistMono.variable}`}
     >
       <head>
-        <link rel="preload" as="image" type="image/webp" href="/assets/fall-front.webp" />
-        <link rel="preload" as="image" type="image/webp" href="/assets/fall-side.webp" />
-        <link rel="preload" as="image" type="image/webp" href="/assets/fall-back.webp" />
-        <link rel="preload" as="image" type="image/webp" href="/assets/fall-clay.webp" />
+        <link rel="preload" as="fetch" href="/models/avatar.glb" crossOrigin="anonymous" />
       </head>
       <body suppressHydrationWarning>
         <script

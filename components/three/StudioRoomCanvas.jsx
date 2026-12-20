@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
+import { loadGlbAvatar, HAS_AVATAR_GLB } from './GlbAvatarLoader'
 
 // ── Background Architectural Grid (renders into sceneRT so fisheye warps it too!) ──
 const GRID_VERT = `
@@ -455,7 +456,16 @@ export default function StudioRoomCanvas({
     const avatarGroup = new THREE.Group()
     scene.add(avatarGroup)
 
-    // Normalized 0.8 aspect transparent WebP cutouts (~50KB each for instant paint!)
+    // Primary: real rigged 3D GLB character model (Blender-restyled CC0 mesh + Freefall animation)
+    let glbCtrl = null
+    let glbFailed = false
+    let fallbackInitialized = false
+    let texFront = null
+    let texSide = null
+    let texBack = null
+    let texClay = null
+
+    // Fallback WebP turntable (only loaded if GLB fails to load)
     const avatarGeo = new THREE.PlaneGeometry(4.0, 5.0, 28, 36)
     const avatarMat = new THREE.ShaderMaterial({
       vertexShader: AVATAR_VERT,
@@ -483,17 +493,48 @@ export default function StudioRoomCanvas({
       },
     })
 
-    const texFront = loadTex('/assets/fall-front.webp', () => { avatarMat.uniforms.uFrontReady.value = 1 })
-    const texSide = loadTex('/assets/fall-side.webp', () => { avatarMat.uniforms.uSideReady.value = 1 })
-    const texBack = loadTex('/assets/fall-back.webp', () => { avatarMat.uniforms.uBackReady.value = 1 })
-    const texClay = loadTex('/assets/fall-clay.webp', () => { avatarMat.uniforms.uClayReady.value = 1 })
-    avatarMat.uniforms.uFront.value = texFront
-    avatarMat.uniforms.uSide.value = texSide
-    avatarMat.uniforms.uBack.value = texBack
-    avatarMat.uniforms.uClay.value = texClay
-
     const avatarMesh = new THREE.Mesh(avatarGeo, avatarMat)
+    avatarMesh.visible = false
     avatarGroup.add(avatarMesh)
+
+    const initFallbackTurntable = () => {
+      if (fallbackInitialized) return
+      fallbackInitialized = true
+      texFront = loadTex('/assets/fall-front.webp', () => { avatarMat.uniforms.uFrontReady.value = 1 })
+      texSide = loadTex('/assets/fall-side.webp', () => { avatarMat.uniforms.uSideReady.value = 1 })
+      texBack = loadTex('/assets/fall-back.webp', () => { avatarMat.uniforms.uBackReady.value = 1 })
+      texClay = loadTex('/assets/fall-clay.webp', () => { avatarMat.uniforms.uClayReady.value = 1 })
+      avatarMat.uniforms.uFront.value = texFront
+      avatarMat.uniforms.uSide.value = texSide
+      avatarMat.uniforms.uBack.value = texBack
+      avatarMat.uniforms.uClay.value = texClay
+    }
+
+    let disposed = false
+    if (HAS_AVATAR_GLB) {
+      loadGlbAvatar(
+        scene,
+        (ctrl) => {
+          if (disposed) {
+            ctrl.dispose()
+            return
+          }
+          glbCtrl = ctrl
+          // Reparent GLB into avatarGroup so scroll spin, drag, bob, and CONTACT corridor drive it!
+          scene.remove(ctrl.group)
+          avatarGroup.add(ctrl.group)
+          avatarMesh.visible = false
+        },
+        () => {
+          if (disposed) return
+          glbFailed = true
+          initFallbackTurntable()
+        }
+      )
+    } else {
+      glbFailed = true
+      initFallbackTurntable()
+    }
 
     // Subtle soft floating shadow glow underneath clay red sneaker in ABOUT
     const glowCanvas = document.createElement('canvas')
@@ -556,8 +597,8 @@ export default function StudioRoomCanvas({
       // Golden-ratio spiral distribution so cards wrap cleanly top -> bottom, front -> back!
       const baseAngle = i * 2.39996 + 0.35
       const baseY = ((i / Math.max(1, projects.length)) - 0.5) * HEIGHT_SPAN
-      const rx = isNarrow ? 2.15 : (3.35 + (i % 3) * 0.42)
-      const rz = isNarrow ? 1.75 : (2.75 + (i % 2) * 0.45)
+      const rx = isNarrow ? 2.35 : (3.85 + (i % 3) * 0.48)
+      const rz = isNarrow ? 1.85 : (3.15 + (i % 2) * 0.48)
 
       cardsGroup.add(mesh)
       return {
@@ -669,6 +710,8 @@ export default function StudioRoomCanvas({
     const timer = new THREE.Timer()
     timer.update(performance.now())
     let rafId = 0
+    let lastTime = 0
+    let smoothRotY = 0
     const tmpTarget = new THREE.Vector3()
     const lookTarget = new THREE.Vector3()
 
@@ -676,6 +719,8 @@ export default function StudioRoomCanvas({
       rafId = requestAnimationFrame(tick)
       timer.update(ts)
       const t = reduced ? 0 : timer.getElapsed()
+      const dt = Math.min(0.05, Math.max(0, t - lastTime))
+      lastTime = t
       const scrollP = scrollProgressRef?.current ?? 0
       const worksLocal = worksLocalRef?.current ?? 0
       const vel = reduced ? 0 : (scrollVelocityRef?.current ?? 0)
@@ -728,22 +773,38 @@ export default function StudioRoomCanvas({
       avatarGroup.position.z = 0.0
 
       avatarGroup.scale.setScalar(avScale)
-      avatarGroup.rotation.y = (targetClayBlend > 0.5 ? (mouseSmooth.x * 0.24 + Math.sin(t * 0.6) * 0.08) : (localTurn + mouseSmooth.x * 0.22))
       avatarGroup.rotation.z = Math.sin(t * 0.9) * 0.025 - mouseSmooth.x * 0.045 + Math.max(-0.14, Math.min(0.14, vel * 0.08))
       avatarGroup.rotation.x = mouseSmooth.y * 0.08 + Math.max(-0.16, Math.min(0.16, vel * 0.12))
 
-      avatarMesh.visible = avatarVis > 0.02
-      avatarMat.uniforms.uWF.value = wF
-      avatarMat.uniforms.uWS.value = wS
-      avatarMat.uniforms.uWB.value = wB
-      avatarMat.uniforms.uFlipSide.value = flipSide
-      avatarMat.uniforms.uClayBlend.value = targetClayBlend
-      avatarMat.uniforms.uOpacity.value = avatarVis
-      avatarMat.uniforms.uTime.value = t
-      avatarMat.uniforms.uVelocity.value = vel
-      avatarMat.uniforms.uMouseX.value = mouseSmooth.x
-
-      glowMat.opacity = (targetClayBlend > 0.5 && avatarMat.uniforms.uClayReady.value > 0.5 ? 1 : 0) * avatarVis * (0.65 + 0.25 * Math.sin(t * 2.8))
+      if (glbCtrl) {
+        if (!reduced) glbCtrl.update(dt)
+        const targetGlbY = targetClayBlend > 0.5
+          ? (Math.PI * 0.86 + mouseSmooth.x * 0.28 + Math.sin(t * 0.55) * 0.10)
+          : (spinAngle + mouseSmooth.x * 0.24)
+        smoothRotY += (targetGlbY - smoothRotY) * 0.12
+        avatarGroup.rotation.y = smoothRotY
+        glbCtrl.setClay(targetClayBlend > 0.5)
+        glbCtrl.setDark(darkSmooth)
+        glbCtrl.setOpacity(avatarVis)
+        avatarMesh.visible = false
+        glowMat.opacity = 0
+      } else if (glbFailed) {
+        avatarGroup.rotation.y = (targetClayBlend > 0.5 ? (mouseSmooth.x * 0.24 + Math.sin(t * 0.6) * 0.08) : (localTurn + mouseSmooth.x * 0.22))
+        avatarMesh.visible = avatarVis > 0.02
+        avatarMat.uniforms.uWF.value = wF
+        avatarMat.uniforms.uWS.value = wS
+        avatarMat.uniforms.uWB.value = wB
+        avatarMat.uniforms.uFlipSide.value = flipSide
+        avatarMat.uniforms.uClayBlend.value = targetClayBlend
+        avatarMat.uniforms.uOpacity.value = avatarVis
+        avatarMat.uniforms.uTime.value = t
+        avatarMat.uniforms.uVelocity.value = vel
+        avatarMat.uniforms.uMouseX.value = mouseSmooth.x
+        glowMat.opacity = (targetClayBlend > 0.5 && avatarMat.uniforms.uClayReady.value > 0.5 ? 1 : 0) * avatarVis * (0.65 + 0.25 * Math.sin(t * 2.8))
+      } else {
+        avatarMesh.visible = false
+        glowMat.opacity = 0
+      }
 
       // Raycasting on flying 3D poster plates (only when #works helix is visible)
       const worksFade = Math.min(1, wWorks * 1.2)
@@ -846,6 +907,7 @@ export default function StudioRoomCanvas({
     rafId = requestAnimationFrame(tick)
 
     return () => {
+      disposed = true
       cancelAnimationFrame(rafId)
       window.removeEventListener('pointerdown', onDown)
       window.removeEventListener('pointermove', onMove)
@@ -853,10 +915,11 @@ export default function StudioRoomCanvas({
       window.removeEventListener('pointerleave', onLeave)
       window.removeEventListener('click', onClick)
       window.removeEventListener('resize', onResize)
+      glbCtrl?.dispose()
       sceneRT.dispose()
       gridQuad.geometry.dispose(); gridMat.dispose()
       lensQuad.geometry.dispose(); lensMat.dispose()
-      avatarGeo.dispose(); texFront.dispose(); texSide.dispose(); texBack.dispose(); texClay.dispose(); avatarMat.dispose()
+      avatarGeo.dispose(); texFront?.dispose(); texSide?.dispose(); texBack?.dispose(); texClay?.dispose(); avatarMat.dispose()
       glowTex.dispose(); glowMat.dispose(); glowMesh.geometry.dispose()
       cardGeo.dispose()
       cardItems.forEach((c) => { c.tex.dispose(); c.mat.dispose() })

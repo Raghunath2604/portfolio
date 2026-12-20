@@ -1,38 +1,8 @@
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import * as THREE from 'three'
 
-// Drop your custom 3D mesh at public/models/avatar.glb (exported from Tripo, Meshy,
-// TRELLIS.2, or Hunyuan3D using public/assets/fall-front.png) and flip HAS_AVATAR_GLB
-// to true (or import loadGlbAvatar inside StudioRoomCanvas.jsx) to render true 360° geometry
-// with automatic PBR -> porcelain white-clay swapping in ABOUT.
-export const HAS_AVATAR_GLB = false
+export const HAS_AVATAR_GLB = true
 export const AVATAR_GLB_PATH = '/models/avatar.glb'
-
-export function createClayMaterial(originalMap) {
-  const mat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#f1f3f7'),
-    roughness: 0.92,
-    metalness: 0.0,
-    map: null,
-  })
-  // Preserve vivid crimson sneaker pixels directly on the real 3D mesh when texture is present
-  if (originalMap) {
-    mat.onBeforeCompile = (shader) => {
-      shader.uniforms.uOrigMap = { value: originalMap }
-      shader.fragmentShader = `uniform sampler2D uOrigMap;\n` + shader.fragmentShader
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <map_fragment>',
-        `
-        vec4 origC = texture2D(uOrigMap, vMapUv);
-        float redLead = origC.r - max(origC.g, origC.b);
-        float keepRed = smoothstep(0.18, 0.36, redLead);
-        diffuseColor.rgb = mix(diffuseColor.rgb, origC.rgb * 1.15, keepRed);
-        `
-      )
-    }
-  }
-  return mat
-}
 
 export function loadGlbAvatar(scene, onLoaded, onError) {
   const loader = new GLTFLoader()
@@ -40,53 +10,148 @@ export function loadGlbAvatar(scene, onLoaded, onError) {
     AVATAR_GLB_PATH,
     (gltf) => {
       const root = gltf.scene
-      const box = new THREE.Box3().setFromObject(root)
+
+      // Evaluate animation frame 0 before measuring bounds so posed mesh centers accurately
+      const mixer = new THREE.AnimationMixer(root)
+      let activeAction = null
+      if (gltf.animations && gltf.animations.length > 0) {
+        activeAction = mixer.clipAction(gltf.animations[0])
+        activeAction.play()
+        mixer.update(0)
+      }
+      root.updateMatrixWorld(true)
+
+      // Measure actual skinned mesh bounding box
+      const box = new THREE.Box3()
+      const tmpBox = new THREE.Box3()
+      root.traverse((obj) => {
+        if (!obj.isMesh) return
+        if (obj.isSkinnedMesh && typeof obj.computeBoundingBox === 'function') {
+          obj.computeBoundingBox()
+          if (obj.boundingBox) {
+            tmpBox.copy(obj.boundingBox).applyMatrix4(obj.matrixWorld)
+            box.union(tmpBox)
+            return
+          }
+        }
+        tmpBox.setFromObject(obj)
+        box.union(tmpBox)
+      })
+      if (box.isEmpty()) box.setFromObject(root)
+
       const size = new THREE.Vector3()
       const center = new THREE.Vector3()
       box.getSize(size)
       box.getCenter(center)
 
-      const targetH = 4.6
+      const targetH = 4.65
       const scale = targetH / Math.max(0.001, size.y)
       root.scale.setScalar(scale)
       root.position.set(-center.x * scale, -center.y * scale, -center.z * scale)
 
+      // Sculpted porcelain white-clay (slightly cool alabaster so upper arms separate cleanly off #fff!)
+      const clayMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color('#dfe4ec'),
+        roughness: 0.90,
+        metalness: 0.0,
+        envMapIntensity: 0.35,
+      })
+      const clayGlowMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color('#f4153f'),
+        emissive: new THREE.Color('#ff1744'),
+        emissiveIntensity: 0.30,
+        roughness: 0.48,
+        metalness: 0.0,
+      })
+
       const origMats = new Map()
-      const clayMats = new Map()
+      const clayMap = new Map()
       root.traverse((obj) => {
         if (!obj.isMesh) return
         obj.castShadow = false
         obj.receiveShadow = false
+        obj.frustumCulled = false
         const m = obj.material
         origMats.set(obj, m)
-        clayMats.set(obj, createClayMaterial(m?.map || null))
+
+        const matName = Array.isArray(m) ? '' : String(m?.name || '')
+        const isLowerSneaker = matName.includes('Mat_Sneaker_L')
+        clayMap.set(obj, isLowerSneaker ? clayGlowMat : clayMat)
+
+        // Ensure soft velvet-matte streetwear cloth & satin crimson sneakers in linear RT space
+        if (m && !Array.isArray(m)) {
+          if (matName.includes('Mat_Sneaker_')) {
+            m.roughness = 0.62
+            m.metalness = 0.02
+            m.color.multiplyScalar(1.22)
+          } else if (matName.includes('Mat_Main')) {
+            m.roughness = 0.96
+            m.metalness = 0.0
+            m.color.multiplyScalar(1.45)
+          }
+          m.envMapIntensity = 0.45
+          m.needsUpdate = true
+        }
       })
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 2.2)
-      keyLight.position.set(3.5, 5.0, 5.5)
-      const rimLight = new THREE.DirectionalLight(0xdbeafe, 1.1)
-      rimLight.position.set(-4.0, 2.5, -4.5)
-      const hemi = new THREE.HemisphereLight(0xffffff, 0xc7cdd6, 1.2)
-      scene.add(keyLight, rimLight, hemi)
+      // Soft bright 3-point gallery lighting rig (warm key + airy porcelain ground bounce + dark-mode rim!)
+      const keyLight = new THREE.DirectionalLight(0xfffaf2, 2.35)
+      keyLight.position.set(3.2, 4.6, 5.4)
+      const fillLight = new THREE.DirectionalLight(0xf3f6fc, 1.35)
+      fillLight.position.set(-4.2, 1.6, 3.0)
+      const rimLight = new THREE.DirectionalLight(0xffffff, 1.95)
+      rimLight.position.set(0.4, 3.4, -4.8)
+      const hemi = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 1.65)
+      scene.add(keyLight, fillLight, rimLight, hemi)
 
       const group = new THREE.Group()
       group.add(root)
       scene.add(group)
 
+      let lastClay = false
+
       onLoaded({
         group,
+        update(dt) {
+          if (activeAction) mixer.update(Math.min(0.05, Math.max(0, dt)))
+        },
         setClay(useClay) {
+          if (useClay === lastClay) return
+          lastClay = useClay
           root.traverse((obj) => {
             if (!obj.isMesh) return
-            obj.material = useClay ? clayMats.get(obj) : origMats.get(obj)
+            obj.material = useClay ? clayMap.get(obj) : origMats.get(obj)
           })
         },
+        setDark(darkAmt) {
+          // Stronger rim edge separation against obsidian #09090b background in DARK mode;
+          // slightly tighter ambient in white-clay ABOUT/CONTACT so silhouette stays sculptural!
+          const clayDim = lastClay ? 0.62 : 1.0
+          rimLight.intensity = (1.95 + darkAmt * 1.8) * (lastClay ? 0.85 : 1.0)
+          fillLight.intensity = (1.35 + darkAmt * 0.55) * clayDim
+          hemi.intensity = (1.65 + darkAmt * 0.35) * clayDim
+          keyLight.intensity = 2.35 * (lastClay ? 0.82 : 1.0)
+        },
+        setOpacity(alpha) {
+          group.visible = alpha > 0.02
+        },
         dispose() {
-          scene.remove(group, keyLight, rimLight, hemi)
-          clayMats.forEach((cm) => cm.dispose())
+          mixer.stopAllAction()
+          mixer.uncacheRoot(root)
+          scene.remove(group, keyLight, fillLight, rimLight, hemi)
+          clayMat.dispose()
+          clayGlowMat.dispose()
           root.traverse((obj) => {
             if (!obj.isMesh) return
             obj.geometry?.dispose()
+            const m = origMats.get(obj)
+            if (m && !Array.isArray(m)) {
+              m.map?.dispose()
+              m.normalMap?.dispose()
+              m.roughnessMap?.dispose()
+              m.metalnessMap?.dispose()
+              m.dispose()
+            }
           })
         },
       })
