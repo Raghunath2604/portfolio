@@ -1,8 +1,23 @@
+import { Archivo, Michroma } from 'next/font/google'
 import localFont from 'next/font/local'
 import { Analytics } from '@vercel/analytics/next'
 import { SITE_URL } from '@/lib/siteConfig'
 import profile from '@/data/profile.json'
 import './globals.css'
+
+const michroma = Michroma({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-michroma',
+  display: 'swap',
+})
+
+const archivo = Archivo({
+  subsets: ['latin'],
+  axes: ['wdth'],
+  variable: '--font-archivo',
+  display: 'swap',
+})
 
 const instrumentSerif = localFont({
   src: [
@@ -99,7 +114,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${spaceGrotesk.variable} ${geistMono.variable}`}
+      className={`${michroma.variable} ${archivo.variable} ${instrumentSerif.variable} ${spaceGrotesk.variable} ${geistMono.variable}`}
     >
       <head>
         <link rel="preload" as="image" type="image/webp" href="/assets/fall-front.webp" />

@@ -7,10 +7,10 @@
 .microLabel,
 .bracketLabel {
   display: inline-block;
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.6rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-family: var(--font-michroma), var(--font-archivo), sans-serif;
+  font-size: 0.54rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
   color: var(--ink-muted);
 }
 
@@ -85,16 +85,19 @@
 }
 
 .bareName {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-family: var(--font-michroma), var(--font-archivo), sans-serif;
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
   color: var(--ink);
   margin-top: 2px;
 }
 
 .bareMeta {
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.58rem;
+  font-family: var(--font-archivo), sans-serif;
+  font-variation-settings: 'wdth' 118;
+  font-size: 0.62rem;
+  font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--ink-muted);
 }
@@ -144,9 +147,11 @@
   background: none;
   border: none;
   padding: 2px 0;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-family: var(--font-michroma), var(--font-archivo), sans-serif;
+  font-size: 0.56rem;
+  font-weight: 400;
+  -webkit-text-stroke: 0.22px currentColor;
+  letter-spacing: 0.06em;
   color: var(--ink-muted);
   cursor: pointer;
   transition: color 0.16s ease;
@@ -257,10 +262,12 @@
 }
 
 .aboutLead {
-  font-size: clamp(0.76rem, 0.98vw, 0.88rem);
-  font-weight: 800;
-  line-height: 1.5;
-  letter-spacing: 0.025em;
+  font-family: var(--font-archivo), sans-serif;
+  font-variation-settings: 'wdth' 122;
+  font-size: clamp(0.76rem, 0.96vw, 0.86rem);
+  font-weight: 700;
+  line-height: 1.52;
+  letter-spacing: 0.02em;
   color: var(--ink);
 }
 
@@ -269,10 +276,11 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: clamp(0.72rem, 0.9vw, 0.82rem);
-  font-weight: 800;
-  letter-spacing: 0.03em;
+  gap: 7px;
+  font-family: var(--font-michroma), var(--font-archivo), sans-serif;
+  font-size: clamp(0.56rem, 0.74vw, 0.66rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
   color: var(--ink);
 }
 
@@ -307,10 +315,12 @@
 }
 
 .displayHeading {
-  font-size: clamp(1.6rem, 3vw, 2.5rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
+  font-family: var(--font-michroma), var(--font-archivo), sans-serif;
+  font-size: clamp(1.3rem, 2.3vw, 2rem);
+  font-weight: 400;
+  -webkit-text-stroke: 0.45px currentColor;
+  letter-spacing: -0.01em;
+  line-height: 1.18;
   color: var(--ink);
   margin-top: 8px;
 }
@@ -444,7 +454,7 @@
   color: var(--ink-muted);
 }
 
-.caseTitle { font-size: clamp(1.45rem, 2.3vw, 2rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.08; color: var(--ink); }
+.caseTitle { font-family: var(--font-michroma), var(--font-archivo), sans-serif; font-size: clamp(1.15rem, 1.8vw, 1.55rem); font-weight: 400; letter-spacing: -0.01em; line-height: 1.18; color: var(--ink); }
 .caseSubtitle { font-size: 0.88rem; font-weight: 500; color: var(--ink-muted); line-height: 1.45; }
 
 .caseNotes {
@@ -470,7 +480,7 @@
 
 /* ── 04. INDEX: Hairline Ledger + Experience + Certs + Skills ── */
 .indexHead { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 18px; }
-.sectionHeading { font-size: clamp(1.4rem, 2.3vw, 2rem); font-weight: 800; letter-spacing: -0.025em; color: var(--ink); margin-top: 4px; }
+.sectionHeading { font-family: var(--font-michroma), var(--font-archivo), sans-serif; font-size: clamp(1.1rem, 1.8vw, 1.5rem); font-weight: 400; letter-spacing: -0.01em; color: var(--ink); margin-top: 4px; }
 .indexFilters { display: flex; flex-wrap: wrap; gap: 14px; }
 
 .idxFilterBtn {
@@ -564,7 +574,7 @@
   gap: 20px;
 }
 
-.contactTitle { font-size: clamp(2rem, 3.8vw, 3.2rem); font-weight: 800; line-height: 1.0; letter-spacing: -0.025em; color: var(--ink); }
+.contactTitle { font-family: var(--font-michroma), var(--font-archivo), sans-serif; font-size: clamp(1.55rem, 2.9vw, 2.45rem); font-weight: 400; -webkit-text-stroke: 0.55px currentColor; line-height: 1.12; letter-spacing: -0.01em; color: var(--ink); }
 .contactNote { font-size: 0.9rem; line-height: 1.58; color: var(--ink-muted); max-width: 480px; }
 .contactBtns { display: flex; flex-wrap: wrap; gap: 9px; }
 .emailTxt { font-family: var(--font-geist-mono), monospace; font-size: 0.72rem; color: var(--ink-muted); }

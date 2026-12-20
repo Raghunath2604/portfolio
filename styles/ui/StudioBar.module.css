@@ -51,9 +51,9 @@
 }
 
 .clock {
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
+  font-family: var(--font-michroma), var(--font-archivo), sans-serif;
+  font-size: 0.56rem;
+  letter-spacing: 0.05em;
   color: var(--ink-muted);
   white-space: nowrap;
 }
@@ -74,9 +74,11 @@
   border: none;
   padding: 4px 0;
   color: var(--ink-muted);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-family: var(--font-michroma), var(--font-archivo), sans-serif;
+  font-size: 0.58rem;
+  font-weight: 400;
+  -webkit-text-stroke: 0.25px currentColor;
+  letter-spacing: 0.08em;
   cursor: pointer;
   position: relative;
   transition: color 0.18s ease;
@@ -144,10 +146,10 @@
 
 .musicBtn {
   padding: 6px 10px;
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-family: var(--font-michroma), var(--font-archivo), sans-serif;
+  font-size: 0.54rem;
+  font-weight: 400;
+  letter-spacing: 0.07em;
   white-space: nowrap;
 }
 
@@ -169,17 +171,17 @@
 }
 
 .copy {
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.64rem;
+  font-family: var(--font-michroma), var(--font-archivo), sans-serif;
+  font-size: 0.54rem;
   letter-spacing: 0.06em;
   color: var(--ink-muted);
   white-space: nowrap;
 }
 
 .hint {
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
+  font-family: var(--font-michroma), var(--font-archivo), sans-serif;
+  font-size: 0.52rem;
+  letter-spacing: 0.09em;
   color: var(--ink-muted);
 }
 
@@ -191,9 +193,10 @@
   border: none;
   padding: 0;
   color: var(--ink);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-family: var(--font-michroma), var(--font-archivo), sans-serif;
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.07em;
   cursor: pointer;
   white-space: nowrap;
   transition: opacity 0.25s ease;
@@ -253,15 +256,16 @@
     height: 14px;
   }
   .footer {
-    padding: 16px 14px 12px;
+    padding: 16px 12px 12px;
+    gap: 10px;
     background: linear-gradient(to top, var(--bg) 42%, transparent 100%);
   }
   .nav {
-    gap: 8px;
+    gap: 6px;
   }
   .navLink {
-    font-size: 0.54rem;
-    letter-spacing: 0.05em;
+    font-size: 0.44rem;
+    letter-spacing: 0.04em;
   }
   .navLabelFull {
     display: none;
@@ -286,9 +290,12 @@
     padding: 5px 6px;
   }
   .copy {
-    font-size: 0.55rem;
+    font-size: 0.4rem;
+    letter-spacing: 0.03em;
   }
   .gravityBtn {
-    font-size: 0.56rem;
+    font-size: 0.42rem;
+    letter-spacing: 0.03em;
+    gap: 6px;
   }
 }
