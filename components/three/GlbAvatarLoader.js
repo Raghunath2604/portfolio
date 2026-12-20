@@ -1,7 +1,9 @@
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import * as THREE from 'three'
 
-export const HAS_AVATAR_GLB = true
+// Set to true once a real-face avatar.glb (from Tripo 3D, Meshy, or scripts/raghunath_real_3d_colab.ipynb)
+// is placed at public/models/avatar.glb.
+export const HAS_AVATAR_GLB = false
 export const AVATAR_GLB_PATH = '/models/avatar.glb'
 
 export function loadGlbAvatar(scene, onLoaded, onError) {
