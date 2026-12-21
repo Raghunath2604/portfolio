@@ -1,9 +1,8 @@
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import * as THREE from 'three'
 
-// Set to true once a real-face avatar.glb (from Tripo 3D, Meshy, or scripts/raghunath_real_3d_colab.ipynb)
-// is placed at public/models/avatar.glb.
-export const HAS_AVATAR_GLB = false
+// Real-face 4-view turnaround GLB built & rigged in Blender 5.3.1 (raghunath_apose_modeling.blend)
+export const HAS_AVATAR_GLB = true
 export const AVATAR_GLB_PATH = '/models/avatar.glb'
 
 export function loadGlbAvatar(scene, onLoaded, onError) {
@@ -51,18 +50,36 @@ export function loadGlbAvatar(scene, onLoaded, onError) {
       root.scale.setScalar(scale)
       root.position.set(-center.x * scale, -center.y * scale, -center.z * scale)
 
-      // Sculpted porcelain white-clay (slightly cool alabaster so upper arms separate cleanly off #fff!)
-      const clayMat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color('#dfe4ec'),
-        roughness: 0.90,
+      // Load baked sculpted clay-fold textures matching the exact 4-view turnaround sheet!
+      const tLoader = new THREE.TextureLoader()
+      const loadClayTex = (url) => {
+        const t = tLoader.load(url)
+        t.flipY = false
+        t.colorSpace = THREE.SRGBColorSpace
+        return t
+      }
+      const clayHeadTex = loadClayTex('/models/clay_head.webp')
+      const clayBodyTex = loadClayTex('/models/clay_body.webp')
+
+      const clayHeadMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color('#ffffff'),
+        map: clayHeadTex,
+        roughness: 0.92,
+        metalness: 0.0,
+        envMapIntensity: 0.35,
+      })
+      const clayBodyMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color('#ffffff'),
+        map: clayBodyTex,
+        roughness: 0.94,
         metalness: 0.0,
         envMapIntensity: 0.35,
       })
       const clayGlowMat = new THREE.MeshStandardMaterial({
         color: new THREE.Color('#f4153f'),
         emissive: new THREE.Color('#ff1744'),
-        emissiveIntensity: 0.30,
-        roughness: 0.48,
+        emissiveIntensity: 0.32,
+        roughness: 0.44,
         metalness: 0.0,
       })
 
@@ -78,20 +95,24 @@ export function loadGlbAvatar(scene, onLoaded, onError) {
 
         const matName = Array.isArray(m) ? '' : String(m?.name || '')
         const isLowerSneaker = matName.includes('Mat_Sneaker_L')
-        clayMap.set(obj, isLowerSneaker ? clayGlowMat : clayMat)
+        const isHead = matName.includes('Mat_HeadFace')
+        clayMap.set(obj, isLowerSneaker ? clayGlowMat : (isHead ? clayHeadMat : clayBodyMat))
 
-        // Ensure soft velvet-matte streetwear cloth & satin crimson sneakers in linear RT space
+        // Ensure soft velvet-matte streetwear cloth, natural matte skin, & satin crimson sneakers
         if (m && !Array.isArray(m)) {
           if (matName.includes('Mat_Sneaker_')) {
-            m.roughness = 0.62
+            m.roughness = 0.56
             m.metalness = 0.02
-            m.color.multiplyScalar(1.22)
+            m.color.multiplyScalar(1.12)
+          } else if (matName.includes('Mat_HeadFace')) {
+            m.roughness = 0.84
+            m.metalness = 0.0
           } else if (matName.includes('Mat_Main')) {
             m.roughness = 0.96
             m.metalness = 0.0
-            m.color.multiplyScalar(1.45)
+            m.color.multiplyScalar(1.18)
           }
-          m.envMapIntensity = 0.45
+          m.envMapIntensity = 0.42
           m.needsUpdate = true
         }
       })
@@ -127,12 +148,11 @@ export function loadGlbAvatar(scene, onLoaded, onError) {
         },
         setDark(darkAmt) {
           // Stronger rim edge separation against obsidian #09090b background in DARK mode;
-          // slightly tighter ambient in white-clay ABOUT/CONTACT so silhouette stays sculptural!
-          const clayDim = lastClay ? 0.62 : 1.0
-          rimLight.intensity = (1.95 + darkAmt * 1.8) * (lastClay ? 0.85 : 1.0)
-          fillLight.intensity = (1.35 + darkAmt * 0.55) * clayDim
-          hemi.intensity = (1.65 + darkAmt * 0.35) * clayDim
-          keyLight.intensity = 2.35 * (lastClay ? 0.82 : 1.0)
+          // luminous soft porcelain bounce in ABOUT/CONTACT so baked clay folds read bright snow-white!
+          rimLight.intensity = (1.95 + darkAmt * 1.8) * (lastClay ? 1.05 : 1.0)
+          fillLight.intensity = (1.35 + darkAmt * 0.55) * (lastClay ? 1.25 : 1.0)
+          hemi.intensity = (1.65 + darkAmt * 0.35) * (lastClay ? 1.28 : 1.0)
+          keyLight.intensity = 2.35 * (lastClay ? 1.18 : 1.0)
         },
         setOpacity(alpha) {
           group.visible = alpha > 0.02
@@ -141,7 +161,10 @@ export function loadGlbAvatar(scene, onLoaded, onError) {
           mixer.stopAllAction()
           mixer.uncacheRoot(root)
           scene.remove(group, keyLight, fillLight, rimLight, hemi)
-          clayMat.dispose()
+          clayHeadTex.dispose()
+          clayBodyTex.dispose()
+          clayHeadMat.dispose()
+          clayBodyMat.dispose()
           clayGlowMat.dispose()
           root.traverse((obj) => {
             if (!obj.isMesh) return
