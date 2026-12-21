@@ -1,8 +1,9 @@
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import * as THREE from 'three'
 
-// Real-face 4-view turnaround GLB built & rigged in Blender 5.3.1 (raghunath_apose_modeling.blend)
-export const HAS_AVATAR_GLB = true
+// Keep false until a genuine GPU-reconstructed real-face GLB (Hunyuan3D-2mv / Tripo / Meshy)
+// is placed at public/models/avatar.glb and passes close-up visual QA.
+export const HAS_AVATAR_GLB = false
 export const AVATAR_GLB_PATH = '/models/avatar.glb'
 
 export function loadGlbAvatar(scene, onLoaded, onError) {
