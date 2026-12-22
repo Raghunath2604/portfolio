@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
@@ -13,6 +13,7 @@ import {
   FiPlay,
 } from 'react-icons/fi'
 import profile from '@/data/profile.json'
+import { gsap } from '@/lib/gsap'
 import { SPOTIFY_ALL_THE_STARS } from '@/lib/musicPlayer'
 import styles from '@/styles/sections/StudioStage.module.css'
 
@@ -40,8 +41,10 @@ export default function StudioStage({
   musicPlaying,
   onToggleMusic,
 }) {
+  const rootRef = useRef(null)
   const [copied, setCopied] = useState(false)
   const [indexFilter, setIndexFilter] = useState('ALL')
+  const [rowPreview, setRowPreview] = useState({ project: null, x: 0, y: 0 })
 
   const featuredCases = useMemo(
     () => allProjects.filter((p) => p.featured && p.image).slice(0, 4),
@@ -52,6 +55,34 @@ export default function StudioStage({
     () => (indexFilter === 'ALL' ? allProjects : allProjects.filter((p) => p.category === indexFilter)),
     [allProjects, indexFilter]
   )
+
+  // Subtle directed scroll-reveal motion across case spreads & sections
+  useEffect(() => {
+    const el = rootRef.current
+    if (!el) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray('[data-reveal]').forEach((node) => {
+        gsap.fromTo(
+          node,
+          { opacity: 0, y: 26 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.72,
+            ease: 'power3.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: node,
+              start: 'top 90%',
+              once: true,
+            },
+          }
+        )
+      })
+    }, el)
+    return () => ctx.revert()
+  }, [])
 
   async function copyEmail() {
     try {
@@ -64,7 +95,7 @@ export default function StudioStage({
   }
 
   return (
-    <div className={styles.wrapper}>
+    <div ref={rootRef} className={styles.wrapper}>
       {/* ── 01. WORKS: Pure 6g-studio Free-Falling 360° Vortex Runway (240vh) ── */}
       <section id="works" className={styles.worksSection} aria-label="3D free-falling portfolio vortex">
         <div className={styles.worksSticky}>
@@ -179,9 +210,9 @@ export default function StudioStage({
       {/* ── 03. WORK: Alternating Featured Case Studies ── */}
       <section id="work" className={styles.workSection} aria-label="Selected projects">
         <div className={styles.sectionInner}>
-          <div className={styles.sectionMasthead}>
+          <div className={styles.sectionMasthead} data-reveal="">
             <div>
-              <span className={styles.microLabel}>WORK</span>
+              <span className={styles.microLabel}>SELECTED WORK · 2024–2026</span>
               <h2 className={styles.displayHeading}>Four projects</h2>
             </div>
             <p className={styles.thesisCopy}>Click any screenshot for the full breakdown, metrics, and links.</p>
@@ -194,6 +225,7 @@ export default function StudioStage({
               return (
                 <article
                   key={proj.id}
+                  data-reveal=""
                   className={`${styles.caseSpread} ${reversed ? styles.caseReversed : ''}`}
                 >
                   <button
@@ -226,7 +258,7 @@ export default function StudioStage({
 
                   <div className={styles.caseBody}>
                     <div className={styles.caseEyebrow}>
-                      <span className={styles.caseIndex}>{proj.index}</span>
+                      <span className={styles.caseIndex}>{`${String(idx + 1).padStart(2, '0')} / ${String(featuredCases.length).padStart(2, '0')}`}</span>
                       <span className={styles.caseType}>{proj.type}</span>
                       {proj.repoPrivate && (
                         <span className={styles.privatePill}>
@@ -320,12 +352,20 @@ export default function StudioStage({
             </div>
           </div>
 
-          <div className={styles.ledger}>
+          <div
+            className={styles.ledger}
+            onMouseLeave={() => setRowPreview((s) => ({ ...s, project: null }))}
+            onMouseMove={(e) => {
+              if (!rowPreview.project) return
+              setRowPreview((s) => ({ ...s, x: e.clientX, y: e.clientY }))
+            }}
+          >
             {filteredAll.map((p) => (
               <button
                 key={p.id}
                 type="button"
                 className={styles.ledgerRow}
+                onMouseEnter={(e) => setRowPreview({ project: p.image ? p : null, x: e.clientX, y: e.clientY })}
                 onClick={() => onSelectProject(p)}
               >
                 <span className={styles.rowIdx}>{p.index}</span>
@@ -347,6 +387,27 @@ export default function StudioStage({
               </button>
             ))}
           </div>
+
+          {rowPreview.project && (
+            <div
+              className={styles.rowPreviewCard}
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${Math.min(rowPreview.x + 48, (typeof window !== 'undefined' ? window.innerWidth : 1440) - 294)}px, ${Math.max(84, rowPreview.y - 102)}px, 0)`,
+              }}
+            >
+              <Image
+                src={rowPreview.project.image.replace(/\.png$/i, '.webp')}
+                alt=""
+                width={262}
+                height={164}
+                loading="eager"
+                unoptimized
+                className={styles.rowPreviewImg}
+              />
+              <span className={styles.rowPreviewMeta}>{rowPreview.project.title}</span>
+            </div>
+          )}
 
           <div className={styles.expDetailsGrid}>
             <div>
@@ -423,8 +484,14 @@ export default function StudioStage({
       {/* ── 05. CONTACT: Open Floating Closing (NO white card box!) ── */}
       <section id="contact" className={styles.contactSection} aria-label="Contact information">
         <div className={styles.contactBareGrid}>
-          <div className={styles.contactLeft}>
-            <span className={styles.bracketLabel}>[CONTACT]</span>
+          <div className={styles.contactLeft} data-reveal="">
+            <div className={styles.contactTopLine}>
+              <span className={styles.bracketLabel}>[CONTACT]</span>
+              <span className={styles.availPill}>
+                <i className={styles.availDot} aria-hidden="true" />
+                OPEN FOR ROLES
+              </span>
+            </div>
             <h2 className={styles.contactTitle}>GET IN TOUCH.</h2>
             <p className={styles.contactNote}>
               Looking for ML, analytics, or backend roles in Bengaluru or remote.

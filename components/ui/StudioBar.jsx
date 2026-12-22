@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { FiList, FiMoon, FiPause, FiPlay, FiSun } from 'react-icons/fi'
+import { FiList, FiMoon, FiPlay, FiSun } from 'react-icons/fi'
 import profile from '@/data/profile.json'
 import styles from '@/styles/ui/StudioBar.module.css'
 
@@ -33,6 +33,7 @@ export default function StudioBar({
   onToggleTheme,
   onToggleMusic,
   onToggleDock,
+  onOpenPalette,
   onNavigate,
 }) {
   const [time, setTime] = useState('')
@@ -102,7 +103,13 @@ export default function StudioBar({
               aria-pressed={musicPlaying}
               title="Play/Pause Kendrick Lamar, SZA — All The Stars"
             >
-              {musicPlaying ? <FiPause size={11} /> : <FiPlay size={11} />}
+              {musicPlaying ? (
+                <span className={styles.eqBars} aria-hidden="true">
+                  <i /><i /><i />
+                </span>
+              ) : (
+                <FiPlay size={11} />
+              )}
               <span>{musicLoading ? 'LOADING' : musicPlaying ? 'ALL THE STARS · ON' : 'ALL THE STARS'}</span>
             </button>
             <button
@@ -122,9 +129,15 @@ export default function StudioBar({
       <footer className={styles.footer}>
         <span className={styles.copy}>{`2026 © ${profile.name.full.toUpperCase()}`}</span>
 
-        <span className={styles.hint}>
-          {activeView === 'works' ? 'DRAG TO SPIN · SCROLL TO FALL' : 'SCROLL THROUGH CHAPTERS'}
-        </span>
+        <button
+          type="button"
+          className={styles.hintBtn}
+          onClick={onOpenPalette}
+          title="Open quick jump command palette (Cmd+K / Ctrl+K)"
+        >
+          <span>{activeView === 'works' ? 'DRAG TO SPIN · SCROLL TO FALL' : 'SCROLL THROUGH CHAPTERS'}</span>
+          <kbd className={styles.cmdKey}>⌘K</kbd>
+        </button>
 
         <button
           type="button"

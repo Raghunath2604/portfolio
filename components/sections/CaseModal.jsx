@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiX } from 'react-icons/fi'
+import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiLock, FiX } from 'react-icons/fi'
 import styles from '@/styles/sections/CaseModal.module.css'
 
 export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
@@ -39,67 +39,55 @@ export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
     >
       <div className={styles.card}>
         <div className={styles.top}>
-          <span className={styles.counter}>{`${project.index} / ${String(total).padStart(2, '0')} · ${project.type}`}</span>
-          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close modal">
-            <span>CLOSE</span>
-            <FiX size={15} />
-          </button>
+          <span className={styles.counter}>
+            <strong>{project.index}</strong>
+            {` / ${String(total).padStart(2, '0')} · ${project.type}`}
+          </span>
+          <div className={styles.topRight}>
+            <span className={styles.escHint}><kbd>ESC</kbd> TO CLOSE</span>
+            <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close modal">
+              <span>CLOSE</span>
+              <FiX size={14} />
+            </button>
+          </div>
         </div>
 
         <div className={styles.grid}>
-          {project.image ? (
-            <div className={styles.shotWrap}>
-              <div className={styles.browserBar}>
-                <span className={styles.dots}><i /><i /><i /></span>
-                <span className={styles.url}>{cleanUrl}</span>
-              </div>
-              <Image
-                src={project.image}
-                alt={`${project.title} preview`}
-                width={1440}
-                height={900}
-                className={styles.shot}
-                priority
-              />
-            </div>
-          ) : (
-            <div className={styles.specSheet}>
-              <div className={styles.specHead}>
-                <span>{cleanUrl}</span>
-                <span>{project.year}</span>
-              </div>
-              <div className={styles.specMetrics}>
-                {project.metrics.map((m) => (
-                  <div key={m.label} className={styles.specRow}>
-                    <span>{m.label}</span>
-                    <strong>{m.value}</strong>
-                  </div>
-                ))}
-              </div>
-              <div className={styles.specTech}>
-                <span className={styles.specLabel}>STACK</span>
-                <p>{project.tech.join(' · ')}</p>
-              </div>
-            </div>
-          )}
-
-          <div className={styles.info}>
-            <div>
-              <h2 id="modal-title" className={styles.title}>{project.title}</h2>
-              <p className={styles.subtitle}>{`${project.subtitle} · ${project.year}`}</p>
-              <p className={styles.desc}>{project.desc}</p>
-
-              {project.problem && (
-                <div style={{ borderTop: '1px solid var(--line)', paddingTop: 12, marginBottom: 12 }}>
-                  <span style={{ fontFamily: 'var(--font-geist-mono), monospace', fontSize: '0.6rem', color: 'var(--ink-muted)', letterSpacing: '0.12em' }}>
-                    HOW IT WORKS
-                  </span>
-                  <p style={{ fontSize: '0.8rem', lineHeight: 1.55, marginTop: 4, opacity: 0.85 }}>
-                    {project.architecture || project.problem}
-                  </p>
+          <div className={styles.mediaCol}>
+            {project.image ? (
+              <div className={styles.shotWrap}>
+                <div className={styles.browserBar}>
+                  <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
+                  <span className={styles.url}>{cleanUrl}</span>
+                  <span className={styles.frameYear}>{project.year}</span>
                 </div>
-              )}
+                <Image
+                  src={project.image}
+                  alt={`${project.title} preview`}
+                  width={1440}
+                  height={900}
+                  className={styles.shot}
+                  priority
+                />
+              </div>
+            ) : (
+              <div className={styles.specSheet}>
+                <div className={styles.specHead}>
+                  <span>{cleanUrl}</span>
+                  <span>{project.year}</span>
+                </div>
+                <div className={styles.specMetrics}>
+                  {project.metrics.map((m) => (
+                    <div key={m.label} className={styles.specRow}>
+                      <span>{m.label}</span>
+                      <strong>{m.value}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
+            {project.image && (
               <div className={styles.metrics}>
                 {project.metrics.map((m) => (
                   <div key={m.label} className={styles.metric}>
@@ -108,12 +96,37 @@ export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
                   </div>
                 ))}
               </div>
+            )}
 
-              <div className={styles.tags}>
-                {project.tech.slice(0, 7).map((t) => (
-                  <span key={t} className={styles.tag}>{t}</span>
-                ))}
-              </div>
+            <div className={styles.tags}>
+              {project.tech.slice(0, 8).map((t) => (
+                <span key={t} className={styles.tag}>{t}</span>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.info}>
+            <div className={styles.infoBody}>
+              <h2 id="modal-title" className={styles.title}>{project.title}</h2>
+              <p className={styles.subtitle}>{`${project.subtitle} · ${project.year}`}</p>
+              <p className={styles.desc}>{project.desc}</p>
+
+              {(project.problem || project.architecture) && (
+                <div className={styles.detailSplit}>
+                  {project.problem && (
+                    <div className={styles.detailBlock}>
+                      <span className={styles.detailLabel}>WHY</span>
+                      <p className={styles.detailText}>{project.problem}</p>
+                    </div>
+                  )}
+                  {project.architecture && (
+                    <div className={styles.detailBlock}>
+                      <span className={styles.detailLabel}>HOW IT WORKS</span>
+                      <p className={styles.detailText}>{project.architecture}</p>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className={styles.bottom}>
@@ -136,8 +149,9 @@ export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
                   </a>
                 )}
                 {project.repoPrivate && (
-                  <span className={styles.secondaryBtn} style={{ opacity: 0.65 }}>
-                    Private Repo · Demo Live
+                  <span className={styles.privateNote}>
+                    <FiLock size={11} />
+                    <span>Private Repo · Demo Live</span>
                   </span>
                 )}
               </div>
@@ -146,8 +160,10 @@ export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
                 <button type="button" onClick={onPrev} className={styles.stepBtn}>
                   <FiArrowLeft size={13} />
                   <span>PREV</span>
+                  <kbd>←</kbd>
                 </button>
                 <button type="button" onClick={onNext} className={styles.stepBtn}>
+                  <kbd>→</kbd>
                   <span>NEXT</span>
                   <FiArrowRight size={13} />
                 </button>

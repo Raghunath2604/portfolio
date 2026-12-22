@@ -179,10 +179,65 @@
   white-space: nowrap;
 }
 
-.hint {
+.eqBars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+  width: 11px;
+}
+
+.eqBars i {
+  display: block;
+  width: 2px;
+  height: 4px;
+  background: #e11d48;
+  animation: eqBounce 0.72s ease-in-out infinite alternate;
+}
+
+.eqBars i:nth-child(2) {
+  animation-delay: 0.18s;
+  height: 9px;
+}
+
+.eqBars i:nth-child(3) {
+  animation-delay: 0.34s;
+  height: 6px;
+}
+
+@keyframes eqBounce {
+  from { transform: scaleY(0.32); }
+  to { transform: scaleY(1); }
+}
+
+.hintBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 2px 6px;
   font-family: var(--font-michroma), var(--font-archivo), sans-serif;
   font-size: 0.52rem;
   letter-spacing: 0.09em;
+  color: var(--ink-muted);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.18s ease;
+}
+
+.hintBtn:hover {
+  color: var(--ink);
+}
+
+.cmdKey {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  background: var(--pill-bg);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.04em;
   color: var(--ink-muted);
 }
 
@@ -239,7 +294,7 @@
 
 @media (max-width: 980px) {
   .clock,
-  .hint {
+  .hintBtn {
     display: none;
   }
 }

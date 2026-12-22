@@ -10,6 +10,7 @@ import StudioCursor from '@/components/ui/StudioCursor'
 import MusicDock from '@/components/ui/MusicDock'
 import StudioStage from '@/components/sections/StudioStage'
 import CaseModal from '@/components/sections/CaseModal'
+import QuickJump from '@/components/ui/QuickJump'
 
 const StudioRoomCanvas = dynamic(() => import('@/components/three/StudioRoomCanvas'), { ssr: false })
 
@@ -28,6 +29,7 @@ export default function Home() {
   const [selectedProject, setSelectedProject] = useState(null)
   const [activeView, setActiveView] = useState('works')
   const [dockOpen, setDockOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const [musicState, setMusicState] = useState({
     playing: false,
     loading: false,
@@ -41,9 +43,33 @@ export default function Home() {
     []
   )
 
+  // Hydrate persisted theme preference cleanly post-mount (zero SSR mismatch)
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('rg-theme')
+      if (saved === 'dark' || saved === 'light') {
+        requestAnimationFrame(() => setThemeMode(saved))
+      }
+    } catch {}
+  }, [])
+
   useEffect(() => {
     document.documentElement.dataset.theme = themeMode
+    try { window.localStorage.setItem('rg-theme', themeMode) } catch {}
   }, [themeMode])
+
+  // Global Cmd+K / Ctrl+K quick jump palette shortcut
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setSelectedProject(null)
+        setPaletteOpen((v) => !v)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     return musicPlayer.subscribe(setMusicState)
@@ -136,9 +162,9 @@ export default function Home() {
   useEffect(() => {
     const lenis = lenisRef.current
     if (!lenis) return
-    if (selectedProject) lenis.stop()
+    if (selectedProject || paletteOpen) lenis.stop()
     else lenis.start()
-  }, [selectedProject])
+  }, [selectedProject, paletteOpen])
 
   const handleToggleMusic = useCallback(() => {
     musicPlayer.toggle()
@@ -201,6 +227,7 @@ export default function Home() {
         onToggleTheme={handleToggleTheme}
         onToggleMusic={handleToggleMusic}
         onToggleDock={() => setDockOpen((d) => !d)}
+        onOpenPalette={() => setPaletteOpen(true)}
         onNavigate={handleNavigate}
       />
 
@@ -230,6 +257,20 @@ export default function Home() {
         onClose={() => setSelectedProject(null)}
         onPrev={handlePrev}
         onNext={handleNext}
+      />
+
+      <QuickJump
+        open={paletteOpen}
+        projects={allProjects}
+        themeMode={themeMode}
+        zeroGravity={zeroGravity}
+        musicPlaying={musicState.playing}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={handleNavigate}
+        onSelectProject={(p) => { setPaletteOpen(false); setSelectedProject(p) }}
+        onToggleTheme={handleToggleTheme}
+        onToggleZeroGravity={() => setZeroGravity((v) => !v)}
+        onToggleMusic={handleToggleMusic}
       />
     </main>
   )

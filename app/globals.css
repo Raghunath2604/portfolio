@@ -10,8 +10,9 @@
   --panel-border: rgba(17, 17, 19, 0.10);
   --pill-bg: rgba(255, 255, 255, 0.85);
   --row-hover: rgba(17, 17, 19, 0.03);
-  --modal-backdrop: rgba(255, 255, 255, 0.78);
+  --modal-backdrop: rgba(255, 255, 255, 0.88);
   --modal-bg: #ffffff;
+  --frame-shadow: 0 26px 64px rgba(17, 17, 19, 0.10), 0 0 0 1px rgba(17, 17, 19, 0.04);
   --tag-bg: #f4f4f6;
   --tag-ink: #27272a;
   --cursor-ring: rgba(17, 17, 19, 0.34);
@@ -28,9 +29,10 @@
   --panel-bg: rgba(14, 14, 18, 0.86);
   --panel-border: rgba(255, 255, 255, 0.12);
   --pill-bg: rgba(255, 255, 255, 0.06);
-  --row-hover: rgba(255, 255, 255, 0.035);
-  --modal-backdrop: rgba(9, 9, 11, 0.82);
-  --modal-bg: #111114;
+  --row-hover: rgba(255, 255, 255, 0.045);
+  --modal-backdrop: rgba(9, 9, 11, 0.88);
+  --modal-bg: #111115;
+  --frame-shadow: 0 28px 72px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --tag-bg: rgba(255, 255, 255, 0.08);
   --tag-ink: #e4e4e8;
   --cursor-ring: rgba(244, 244, 246, 0.42);
