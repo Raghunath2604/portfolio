@@ -3,7 +3,7 @@ import * as THREE from 'three'
 
 // Keep false until a genuine GPU-reconstructed real-face GLB (Hunyuan3D-2mv / Tripo / Meshy)
 // is placed at public/models/avatar.glb and passes close-up visual QA.
-export const HAS_AVATAR_GLB = false
+export const HAS_AVATAR_GLB = true
 export const AVATAR_GLB_PATH = '/models/avatar.glb'
 
 export function loadGlbAvatar(scene, onLoaded, onError) {
@@ -65,22 +65,22 @@ export function loadGlbAvatar(scene, onLoaded, onError) {
       const clayHeadMat = new THREE.MeshStandardMaterial({
         color: new THREE.Color('#ffffff'),
         map: clayHeadTex,
-        roughness: 0.92,
+        roughness: 0.94,
         metalness: 0.0,
-        envMapIntensity: 0.35,
+        envMapIntensity: 0.16,
       })
       const clayBodyMat = new THREE.MeshStandardMaterial({
         color: new THREE.Color('#ffffff'),
         map: clayBodyTex,
-        roughness: 0.94,
+        roughness: 0.96,
         metalness: 0.0,
-        envMapIntensity: 0.35,
+        envMapIntensity: 0.14,
       })
       const clayGlowMat = new THREE.MeshStandardMaterial({
         color: new THREE.Color('#f4153f'),
         emissive: new THREE.Color('#ff1744'),
         emissiveIntensity: 0.32,
-        roughness: 0.44,
+        roughness: 0.48,
         metalness: 0.0,
       })
 
@@ -99,33 +99,38 @@ export function loadGlbAvatar(scene, onLoaded, onError) {
         const isHead = matName.includes('Mat_HeadFace')
         clayMap.set(obj, isLowerSneaker ? clayGlowMat : (isHead ? clayHeadMat : clayBodyMat))
 
-        // Ensure soft velvet-matte streetwear cloth, natural matte skin, & satin crimson sneakers
+        // Kill glTF sheen/clearcoat glare so black cotton hoodie reads authentically matte with crisp seams!
         if (m && !Array.isArray(m)) {
+          if ('sheen' in m) m.sheen = 0
+          if ('clearcoat' in m) m.clearcoat = 0
           if (matName.includes('Mat_Sneaker_')) {
-            m.roughness = 0.56
-            m.metalness = 0.02
-            m.color.multiplyScalar(1.12)
+            m.roughness = 0.62
+            m.metalness = 0.0
+            m.envMapIntensity = 0.18
+            m.color.multiplyScalar(1.06)
           } else if (matName.includes('Mat_HeadFace')) {
-            m.roughness = 0.84
+            m.roughness = 0.92
             m.metalness = 0.0
+            m.envMapIntensity = 0.14
+            m.color.multiplyScalar(1.08)
           } else if (matName.includes('Mat_Main')) {
-            m.roughness = 0.96
+            m.roughness = 1.0
             m.metalness = 0.0
-            m.color.multiplyScalar(1.18)
+            m.envMapIntensity = 0.08
+            m.color.multiplyScalar(1.55)
           }
-          m.envMapIntensity = 0.42
           m.needsUpdate = true
         }
       })
 
-      // Soft bright 3-point gallery lighting rig (warm key + airy porcelain ground bounce + dark-mode rim!)
-      const keyLight = new THREE.DirectionalLight(0xfffaf2, 2.35)
-      keyLight.position.set(3.2, 4.6, 5.4)
-      const fillLight = new THREE.DirectionalLight(0xf3f6fc, 1.35)
-      fillLight.position.set(-4.2, 1.6, 3.0)
-      const rimLight = new THREE.DirectionalLight(0xffffff, 1.95)
-      rimLight.position.set(0.4, 3.4, -4.8)
-      const hemi = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 1.65)
+      // Balanced studio 3-point lighting: visible matte charcoal cotton folds + crisp alabaster porcelain clay!
+      const keyLight = new THREE.DirectionalLight(0xfffcf7, 2.25)
+      keyLight.position.set(2.8, 4.2, 5.6)
+      const fillLight = new THREE.DirectionalLight(0xf3f6fc, 1.85)
+      fillLight.position.set(-4.2, 1.8, 3.4)
+      const rimLight = new THREE.DirectionalLight(0xffffff, 1.05)
+      rimLight.position.set(0.4, 3.2, -4.8)
+      const hemi = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 2.35)
       scene.add(keyLight, fillLight, rimLight, hemi)
 
       const group = new THREE.Group()
@@ -148,12 +153,11 @@ export function loadGlbAvatar(scene, onLoaded, onError) {
           })
         },
         setDark(darkAmt) {
-          // Stronger rim edge separation against obsidian #09090b background in DARK mode;
-          // luminous soft porcelain bounce in ABOUT/CONTACT so baked clay folds read bright snow-white!
-          rimLight.intensity = (1.95 + darkAmt * 1.8) * (lastClay ? 1.05 : 1.0)
-          fillLight.intensity = (1.35 + darkAmt * 0.55) * (lastClay ? 1.25 : 1.0)
-          hemi.intensity = (1.65 + darkAmt * 0.35) * (lastClay ? 1.28 : 1.0)
-          keyLight.intensity = 2.35 * (lastClay ? 1.18 : 1.0)
+          // Matte cotton folds + crisp dark-mode rim separation; luminous snow-white porcelain in ABOUT/CONTACT!
+          rimLight.intensity = lastClay ? (1.35 + darkAmt * 0.65) : (1.05 + darkAmt * 1.85)
+          fillLight.intensity = lastClay ? 1.65 : (1.85 + darkAmt * 0.65)
+          hemi.intensity = lastClay ? 1.85 : (2.35 + darkAmt * 0.65)
+          keyLight.intensity = lastClay ? 1.65 : 2.25
         },
         setOpacity(alpha) {
           group.visible = alpha > 0.02

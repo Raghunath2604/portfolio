@@ -876,7 +876,15 @@ export default function StudioRoomCanvas({
 
         const s = (matches ? 1.0 : 0.82) * (1.0 + item.hoverAmt * 0.16)
         item.mesh.scale.setScalar(s)
-        item.mat.uniforms.uOpacity.value = (matches ? 1.0 : 0.22) * worksFade
+        // Softly fade plates sweeping right between camera and center avatar face so likeness stays crisp
+        let faceClear = 1.0
+        if (!isZeroG && item.mesh.position.z > 0.35 && item.mesh.position.y > -0.7 && item.mesh.position.y < 2.25) {
+          const dx = Math.abs(item.mesh.position.x)
+          if (dx < 2.25) {
+            faceClear = 0.18 + 0.82 * THREE.MathUtils.smoothstep(dx, 1.05, 2.25)
+          }
+        }
+        item.mat.uniforms.uOpacity.value = (matches ? 1.0 : 0.22) * worksFade * faceClear
         item.mat.uniforms.uHover.value = item.hoverAmt
         item.mat.uniforms.uActive.value = item.activeAmt
         item.mat.uniforms.uVelocity.value = vel
