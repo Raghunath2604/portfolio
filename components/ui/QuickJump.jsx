@@ -253,10 +253,10 @@ export default function QuickJump({
         <div className={styles.foot}>
           <span className={styles.footHint}>
             <FiCommand size={10} />
-            <span>K TO TOGGLE</span>
+            <span>K · <kbd>1–5</kbd> · <kbd>M</kbd> · <kbd>G</kbd> · <kbd>T</kbd></span>
           </span>
           <span className={styles.footKeys}>
-            <kbd>↑</kbd><kbd>↓</kbd> NAVIGATE · <kbd>↵</kbd> SELECT · <kbd>ESC</kbd> CLOSE
+            <kbd>↑</kbd><kbd>↓</kbd> MOVE · <kbd>↵</kbd> GO · <kbd>ESC</kbd> CLOSE
           </span>
         </div>
       </div>

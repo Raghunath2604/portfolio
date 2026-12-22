@@ -717,8 +717,7 @@ export default function StudioRoomCanvas({
 
       let tex
       if (proj.image) {
-        const webpUrl = proj.image.replace(/\.png$/i, '.webp')
-        tex = loadTex(webpUrl, () => { mat.uniforms.uReady.value = 1 })
+        tex = loadTex(proj.image, () => { mat.uniforms.uReady.value = 1 })
       } else {
         tex = buildSpecPlateTexture(proj)
       }
@@ -1048,12 +1047,17 @@ export default function StudioRoomCanvas({
 
         const s = (matches ? 1.0 : 0.82) * (1.0 + item.hoverAmt * 0.16)
         item.mesh.scale.setScalar(s)
-        // Cleanly part & fade cards passing directly in front of the center avatar silhouette (never ghostly gray overlap!)
+        // Gently part cards passing straight behind/in front of the avatar torso so every visible card stays vibrant (never muddy gray!)
         let faceClear = 1.0
-        if (!isZeroG && item.mesh.position.z > 0.08 && item.mesh.position.y > -1.35 && item.mesh.position.y < 2.55) {
+        if (!isZeroG && item.mesh.position.y > -1.05 && item.mesh.position.y < 2.45) {
           const dx = Math.abs(item.mesh.position.x)
-          if (dx < 2.65) {
-            faceClear = THREE.MathUtils.smoothstep(dx, 1.45, 2.65)
+          if (item.mesh.position.z > 0.15 && dx < 2.15) {
+            faceClear = THREE.MathUtils.smoothstep(dx, 1.35, 2.15)
+          }
+          // Subtle lateral parting on front/mid cards near the center vertical axis
+          if (item.mesh.position.z > -1.2 && dx < 2.6) {
+            const sign = item.mesh.position.x >= 0 ? 1 : -1
+            item.mesh.position.x += sign * (1.0 - THREE.MathUtils.smoothstep(dx, 0.9, 2.6)) * 0.45
           }
         }
         const finalCardAlpha = (matches ? 1.0 : 0.22) * worksFade * faceClear

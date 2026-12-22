@@ -76,11 +76,36 @@ export default function Home() {
         e.preventDefault()
         setSelectedProject(null)
         setPaletteOpen((v) => !v)
+        return
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey || selectedProject || paletteOpen) return
+      const tag = e.target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return
+      const k = e.key.toLowerCase()
+      const idxMap = { 1: 'works', 2: 'about', 3: 'work', 4: 'index', 5: 'contact' }
+      if (idxMap[k]) {
+        const target = document.getElementById(idxMap[k])
+        if (target) {
+          if (lenisRef.current) lenisRef.current.scrollTo(target, { duration: 0.9 })
+          else target.scrollIntoView({ behavior: 'smooth' })
+        }
+      } else if (k === 'm') {
+        musicPlayer.toggle()
+      } else if (k === 'g') {
+        const next = !zeroGravity
+        setZeroGravity(next)
+        setGravityToast({ open: true, text: next ? 'ZERO GRAVITY · ENGAGED' : 'HELIX ORBIT · RESTORED' })
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+        toastTimerRef.current = setTimeout(() => {
+          setGravityToast((prev) => ({ ...prev, open: false }))
+        }, 2200)
+      } else if (k === 't') {
+        setThemeMode((m) => (m === 'light' ? 'dark' : 'light'))
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [paletteOpen, selectedProject, zeroGravity])
 
   useEffect(() => {
     return () => {

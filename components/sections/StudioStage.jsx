@@ -432,10 +432,10 @@ export default function StudioStage({
                 transform: (() => {
                   const vw = typeof window !== 'undefined' ? window.innerWidth : 1440
                   const vh = typeof window !== 'undefined' ? window.innerHeight : 900
-                  const cardW = 264
-                  const cardH = 196
+                  const cardW = 236
+                  const cardH = 180
                   const placeLeft = rowPreview.x > vw * 0.56
-                  const rawX = placeLeft ? rowPreview.x - cardW - 44 : Math.max(vw * 0.52, rowPreview.x + 56)
+                  const rawX = placeLeft ? rowPreview.x - cardW - 44 : Math.max(vw * 0.54, rowPreview.x + 56)
                   const px = Math.max(20, Math.min(vw - cardW - 24, rawX))
                   const py = Math.max(84, Math.min(vh - cardH - 64, rowPreview.y - cardH * 0.5))
                   return `translate3d(${px}px, ${py}px, 0)`
@@ -443,10 +443,10 @@ export default function StudioStage({
               }}
             >
               <Image
-                src={rowPreview.project.image.replace(/\.png$/i, '.webp')}
+                src={rowPreview.project.image}
                 alt=""
-                width={264}
-                height={165}
+                width={236}
+                height={148}
                 loading="eager"
                 unoptimized
                 className={styles.rowPreviewImg}

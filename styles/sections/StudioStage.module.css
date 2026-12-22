@@ -81,8 +81,8 @@
   gap: 5px;
   pointer-events: auto;
   max-width: 250px;
-  padding: 16px 24px 16px 0;
-  background: radial-gradient(ellipse at 18% 50%, color-mix(in srgb, var(--bg) 94%, transparent) 46%, transparent 82%);
+  padding: 28px 44px 28px 0;
+  background: radial-gradient(ellipse at 0% 50%, color-mix(in srgb, var(--bg) 88%, transparent) 24%, transparent 74%);
   text-shadow: 0 0 20px var(--bg), 0 0 10px var(--bg);
 }
 
@@ -149,8 +149,8 @@
   align-items: flex-end;
   gap: 7px;
   pointer-events: auto;
-  padding: 16px 0 16px 28px;
-  background: radial-gradient(ellipse at 82% 50%, color-mix(in srgb, var(--bg) 94%, transparent) 48%, transparent 84%);
+  padding: 28px 0 28px 44px;
+  background: radial-gradient(ellipse at 100% 50%, color-mix(in srgb, var(--bg) 88%, transparent) 24%, transparent 74%);
   text-shadow: 0 0 20px var(--bg), 0 0 10px var(--bg);
 }
 
@@ -520,6 +520,7 @@
 .idxFilterActive { color: var(--ink); border-bottom-color: #e11d48; }
 
 .ledger { border-top: 1px solid var(--line); display: flex; flex-direction: column; }
+.ledger:hover .ledgerRow:not(:hover) { opacity: 0.42; }
 .ledgerRow {
   width: 100%;
   background: none;
@@ -534,7 +535,7 @@
   text-align: left;
   color: var(--ink);
   cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease, padding-left 0.16s ease;
+  transition: opacity 0.2s ease, background 0.16s ease, border-color 0.16s ease, padding-left 0.16s ease;
 }
 .ledgerRow:hover { background: var(--row-hover); border-left-color: #e11d48; padding-left: 14px; }
 .rowIdx { font-family: var(--font-geist-mono), monospace; font-size: 0.68rem; font-weight: 700; color: #e11d48; font-variant-numeric: tabular-nums; }
@@ -551,7 +552,7 @@
   top: 0;
   left: 0;
   z-index: 42;
-  width: 264px;
+  width: 236px;
   pointer-events: none;
   background: var(--modal-bg);
   border: 1px solid var(--line);
