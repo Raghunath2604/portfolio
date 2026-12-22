@@ -101,9 +101,14 @@ export default function RootLayout({ children }) {
       className={`${michroma.variable} ${archivo.variable} ${geistMono.variable}`}
     >
       <head>
-        <link rel="preload" as="image" type="image/webp" href="/assets/fall-front.webp" />
-        <link rel="preload" as="image" type="image/webp" href="/assets/fall-side.webp" />
-        <link rel="preload" as="image" type="image/webp" href="/assets/fall-back.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-000.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-045.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-090.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-135.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-180.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-225.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-270.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-315.webp" />
         <link rel="preload" as="image" type="image/webp" href="/assets/fall-clay.webp" />
       </head>
       <body suppressHydrationWarning>

@@ -77,18 +77,10 @@ const AVATAR_VERT = `
 
 const AVATAR_FRAG = `
   precision highp float;
-  uniform sampler2D uFront;
-  uniform sampler2D uSide;
-  uniform sampler2D uBack;
+  uniform sampler2D uCurr;
   uniform sampler2D uClay;
-  uniform float uFrontReady;
-  uniform float uSideReady;
-  uniform float uBackReady;
+  uniform float uReady0;
   uniform float uClayReady;
-  uniform float uWF;
-  uniform float uWS;
-  uniform float uWB;
-  uniform float uFlipSide;
   uniform float uClayBlend;
   uniform float uOpacity;
   uniform float uTime;
@@ -97,24 +89,15 @@ const AVATAR_FRAG = `
   void main() {
     if (uOpacity <= 0.01) discard;
 
-    vec2 sideUv = vec2(mix(vUv.x, 1.0 - vUv.x, uFlipSide), vUv.y);
-    vec4 cf = texture2D(uFront, vUv);
-    vec4 cs = texture2D(uSide, sideUv);
-    vec4 cb = texture2D(uBack, vUv);
-    vec4 cc = texture2D(uClay, vUv);
+    vec4 colorPose = texture2D(uCurr, vUv);
 
-    float wF = uWF * uFrontReady;
-    float wS = uWS * uSideReady;
-    float wB = uWB * uBackReady;
-    float wSum = wF + wS + wB;
-    vec4 colorPose = wSum > 0.001
-      ? (cf * wF + cs * wS + cb * wB) / wSum
-      : (uFrontReady > 0.5 ? cf : (uSideReady > 0.5 ? cs : cb));
+    // Preserve exact 4:5 aspect ratio on fall-clay.webp inside the 1024x1120 (0.9143) quad
+    vec2 clayUv = vec2((vUv.x - 0.5) * 1.142857 + 0.5, vUv.y);
+    vec4 cc = (clayUv.x >= 0.0 && clayUv.x <= 1.0) ? texture2D(uClay, clayUv) : vec4(0.0);
 
-    float colorReady = step(0.5, uFrontReady + uSideReady + uBackReady);
     float wantClay = step(0.5, uClayBlend);
     float useClay = wantClay * uClayReady;
-    if (mix(colorReady, uClayReady, wantClay) < 0.5) discard;
+    if (mix(uReady0, uClayReady, wantClay) < 0.5) discard;
 
     vec4 col = mix(colorPose, cc, useClay);
     float morphFade = abs(uClayBlend * 2.0 - 1.0);
@@ -313,43 +296,26 @@ function buildSpecPlateTexture(project) {
   return tex
 }
 
-// Compute crisp 4-angle crossfade weights from continuous angle (0 = Front, PI/2 = Right Side, PI = Back, 3PI/2 = Left Side)
-function computeTurntableWeights(angle) {
+// Compute crisp 8-angle crossfade indices from continuous angle (every 45°: 000, 045, 090, 135, 180, 225, 270, 315)
+const ANGLE_FILES = [
+  '/assets/fall-000.webp',
+  '/assets/fall-045.webp',
+  '/assets/fall-090.webp',
+  '/assets/fall-135.webp',
+  '/assets/fall-180.webp',
+  '/assets/fall-225.webp',
+  '/assets/fall-270.webp',
+  '/assets/fall-315.webp',
+]
+
+function computeTurntable8(angle) {
   const twoPi = Math.PI * 2
   const a = ((angle % twoPi) + twoPi) % twoPi
-  const norm = a / (Math.PI * 0.5) // 0..4
-  const seg = Math.floor(norm)
-  const frac = norm - seg
-  // Tight smoothstep transition centered at midpoint so faces never smear ghosted
-  const t = THREE.MathUtils.smoothstep(frac, 0.24, 0.76)
-
-  let wF = 0, wS = 0, wB = 0, flipSide = 0, localTurn = 0
-  if (seg === 0) {
-    // Front -> Right Side
-    wF = 1 - t
-    wS = t
-    flipSide = 0
-    localTurn = (frac - 0.5) * 0.42
-  } else if (seg === 1) {
-    // Right Side -> Back
-    wS = 1 - t
-    wB = t
-    flipSide = 0
-    localTurn = (frac - 0.5) * 0.42
-  } else if (seg === 2) {
-    // Back -> Left Side (mirrored side texture)
-    wB = 1 - t
-    wS = t
-    flipSide = 1
-    localTurn = (frac - 0.5) * 0.42
-  } else {
-    // Left Side -> Front
-    wS = 1 - t
-    wF = t
-    flipSide = 1
-    localTurn = (frac - 0.5) * 0.42
-  }
-  return { wF, wS, wB, flipSide, localTurn }
+  const norm = a / (Math.PI * 0.25) // 0..8
+  const idx = Math.floor(norm + 0.5) % 8
+  const nearest = Math.round(norm)
+  const localTurn = (norm - nearest) * 0.24
+  return { idx, localTurn }
 }
 
 export default function StudioRoomCanvas({
@@ -460,31 +426,21 @@ export default function StudioRoomCanvas({
     let glbCtrl = null
     let glbFailed = false
     let fallbackInitialized = false
-    let texFront = null
-    let texSide = null
-    let texBack = null
+    let angleTextures = []
     let texClay = null
 
-    // Fallback WebP turntable (only loaded if GLB fails to load)
-    const avatarGeo = new THREE.PlaneGeometry(4.0, 5.0, 28, 36)
+    // High-res 8-angle WebP photorealistic turntable (1024x1120 = 0.9143 aspect ratio)
+    const avatarGeo = new THREE.PlaneGeometry(4.57, 5.0, 28, 36)
     const avatarMat = new THREE.ShaderMaterial({
       vertexShader: AVATAR_VERT,
       fragmentShader: AVATAR_FRAG,
       transparent: true,
       depthWrite: true,
       uniforms: {
-        uFront: { value: null },
-        uSide: { value: null },
-        uBack: { value: null },
+        uCurr: { value: null },
         uClay: { value: null },
-        uFrontReady: { value: 0 },
-        uSideReady: { value: 0 },
-        uBackReady: { value: 0 },
+        uReady0: { value: 0 },
         uClayReady: { value: 0 },
-        uWF: { value: 1 },
-        uWS: { value: 0 },
-        uWB: { value: 0 },
-        uFlipSide: { value: 0 },
         uClayBlend: { value: 0 },
         uOpacity: { value: 1 },
         uTime: { value: 0 },
@@ -500,13 +456,11 @@ export default function StudioRoomCanvas({
     const initFallbackTurntable = () => {
       if (fallbackInitialized) return
       fallbackInitialized = true
-      texFront = loadTex('/assets/fall-front.webp', () => { avatarMat.uniforms.uFrontReady.value = 1 })
-      texSide = loadTex('/assets/fall-side.webp', () => { avatarMat.uniforms.uSideReady.value = 1 })
-      texBack = loadTex('/assets/fall-back.webp', () => { avatarMat.uniforms.uBackReady.value = 1 })
+      angleTextures = ANGLE_FILES.map((url, idx) =>
+        loadTex(url, idx === 0 ? () => { avatarMat.uniforms.uReady0.value = 1 } : undefined)
+      )
+      avatarMat.uniforms.uCurr.value = angleTextures[0]
       texClay = loadTex('/assets/fall-clay.webp', () => { avatarMat.uniforms.uClayReady.value = 1 })
-      avatarMat.uniforms.uFront.value = texFront
-      avatarMat.uniforms.uSide.value = texSide
-      avatarMat.uniforms.uBack.value = texBack
       avatarMat.uniforms.uClay.value = texClay
     }
 
@@ -760,9 +714,9 @@ export default function StudioRoomCanvas({
       camera.position.z = (narrowNow ? 9.6 : 8.4) + Math.abs(vel) * 0.45
       camera.lookAt(0, 0, 0)
 
-      // 360° Free-Falling Avatar Spin driven by scroll through #works (full 360° front->side->back->front!) + drag
+      // 360° Free-Falling 8-Angle Turntable Spin driven by scroll through #works + drag
       const spinAngle = worksLocal * Math.PI * 2.0 + dragAngle + (reduced ? 0 : t * 0.14 * (zeroGRef.current ? 1.8 : 0.35))
-      const { wF, wS, wB, flipSide, localTurn } = computeTurntableWeights(spinAngle)
+      const { idx, localTurn } = computeTurntable8(spinAngle)
 
       const bobY = reduced ? 0 : Math.sin(t * 1.45) * (zeroGRef.current ? 0.28 : 0.14)
       const avTargetX = (wContact > 0.35 && !narrowNow && wAbout < 0.2) ? 2.85 : 0.0
@@ -791,10 +745,7 @@ export default function StudioRoomCanvas({
       } else if (glbFailed) {
         avatarGroup.rotation.y = (targetClayBlend > 0.5 ? (mouseSmooth.x * 0.24 + Math.sin(t * 0.6) * 0.08) : (localTurn + mouseSmooth.x * 0.22))
         avatarMesh.visible = avatarVis > 0.02
-        avatarMat.uniforms.uWF.value = wF
-        avatarMat.uniforms.uWS.value = wS
-        avatarMat.uniforms.uWB.value = wB
-        avatarMat.uniforms.uFlipSide.value = flipSide
+        if (angleTextures[idx]) avatarMat.uniforms.uCurr.value = angleTextures[idx]
         avatarMat.uniforms.uClayBlend.value = targetClayBlend
         avatarMat.uniforms.uOpacity.value = avatarVis
         avatarMat.uniforms.uTime.value = t
@@ -927,7 +878,7 @@ export default function StudioRoomCanvas({
       sceneRT.dispose()
       gridQuad.geometry.dispose(); gridMat.dispose()
       lensQuad.geometry.dispose(); lensMat.dispose()
-      avatarGeo.dispose(); texFront?.dispose(); texSide?.dispose(); texBack?.dispose(); texClay?.dispose(); avatarMat.dispose()
+      avatarGeo.dispose(); angleTextures.forEach((tx) => tx?.dispose()); texClay?.dispose(); avatarMat.dispose()
       glowTex.dispose(); glowMat.dispose(); glowMesh.geometry.dispose()
       cardGeo.dispose()
       cardItems.forEach((c) => { c.tex.dispose(); c.mat.dispose() })
