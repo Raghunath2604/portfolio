@@ -3,7 +3,7 @@ import * as THREE from 'three'
 
 // Keep false until a genuine GPU-reconstructed real-face GLB (Hunyuan3D-2mv / Tripo / Meshy)
 // is placed at public/models/avatar.glb and passes close-up visual QA.
-export const HAS_AVATAR_GLB = true
+export const HAS_AVATAR_GLB = false
 export const AVATAR_GLB_PATH = '/models/avatar.glb'
 
 export function loadGlbAvatar(scene, onLoaded, onError) {

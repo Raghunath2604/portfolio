@@ -101,9 +101,10 @@ export default function RootLayout({ children }) {
       className={`${michroma.variable} ${archivo.variable} ${geistMono.variable}`}
     >
       <head>
-        <link rel="preload" as="fetch" href="/models/avatar.glb" crossOrigin="anonymous" />
-        <link rel="preload" as="image" type="image/webp" href="/models/clay_head.webp" />
-        <link rel="preload" as="image" type="image/webp" href="/models/clay_body.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-front.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-side.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-back.webp" />
+        <link rel="preload" as="image" type="image/webp" href="/assets/fall-clay.webp" />
       </head>
       <body suppressHydrationWarning>
         <script
