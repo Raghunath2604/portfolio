@@ -7,6 +7,7 @@ import {
   FiCommand,
   FiCompass,
   FiCopy,
+  FiDownload,
   FiMoon,
   FiPause,
   FiPlay,
@@ -82,6 +83,20 @@ export default function QuickJump({
         meta: 'External',
         icon: 'link',
         run: () => window.open('https://www.mlopsde.me', '_blank', 'noopener,noreferrer'),
+      },
+      {
+        id: 'act-resume',
+        group: 'ACTIONS',
+        label: 'Download Resume PDF',
+        meta: 'CV · 1 Page',
+        search: 'resume cv pdf download',
+        icon: 'download',
+        run: () => {
+          const a = document.createElement('a')
+          a.href = '/Raghunathareddy_GR_Resume.pdf'
+          a.download = 'Raghunathareddy_GR_Resume.pdf'
+          a.click()
+        },
       },
       {
         id: 'act-email',
@@ -172,6 +187,7 @@ export default function QuickJump({
 
   const renderIcon = (kind) => {
     if (kind === 'compass') return <FiCompass size={13} />
+    if (kind === 'download') return <FiDownload size={13} />
     if (kind === 'copy') return <FiCopy size={13} />
     if (kind === 'sun') return <FiSun size={13} />
     if (kind === 'moon') return <FiMoon size={13} />

@@ -7,6 +7,7 @@ import {
   FiArrowUpRight,
   FiCheck,
   FiCopy,
+  FiDownload,
   FiLock,
   FiPause,
   FiPhone,
@@ -553,6 +554,14 @@ export default function StudioStage({
               <a href={`mailto:${profile.email}`} className={styles.ghostAction}>
                 <span>SEND EMAIL</span>
                 <FiArrowUpRight size={14} />
+              </a>
+              <a
+                href="/Raghunathareddy_GR_Resume.pdf"
+                download="Raghunathareddy_GR_Resume.pdf"
+                className={styles.ghostAction}
+              >
+                <FiDownload size={13} />
+                <span>RESUME PDF</span>
               </a>
               <a href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`} className={styles.ghostAction}>
                 <FiPhone size={13} />

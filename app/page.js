@@ -23,6 +23,10 @@ const CHAPTERS = [
   { id: 'contact', num: '05' },
 ]
 
+function slugifyTitle(title) {
+  return String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+}
+
 export default function Home() {
   const lenisRef = useRef(null)
   const scrollProgressRef = useRef(0)
@@ -31,6 +35,7 @@ export default function Home() {
   const sectionWeightsRef = useRef({ works: 1, about: 0, work: 0, index: 0, contact: 0 })
   const progressBarRef = useRef(null)
   const toastTimerRef = useRef(null)
+  const paramHydratedRef = useRef(false)
 
   const [activeCategory, setActiveCategory] = useState('ALL')
   const [zeroGravity, setZeroGravity] = useState(false)
@@ -62,8 +67,34 @@ export default function Home() {
       if (saved === 'dark' || saved === 'light') {
         requestAnimationFrame(() => setThemeMode(saved))
       }
+      const param = new URLSearchParams(window.location.search).get('project')
+      if (param) {
+        const match = allProjects.find((p) => slugifyTitle(p.title) === param.toLowerCase())
+        if (match) {
+          requestAnimationFrame(() => {
+            setSelectedProject(match)
+            paramHydratedRef.current = true
+          })
+          return
+        }
+      }
     } catch {}
-  }, [])
+    paramHydratedRef.current = true
+  }, [allProjects])
+
+  // Keep URL shareable when opening, stepping, or closing a case study modal
+  useEffect(() => {
+    if (!paramHydratedRef.current) return
+    try {
+      const url = new URL(window.location.href)
+      if (selectedProject) {
+        url.searchParams.set('project', slugifyTitle(selectedProject.title))
+      } else {
+        url.searchParams.delete('project')
+      }
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash)
+    } catch {}
+  }, [selectedProject])
 
   useEffect(() => {
     document.documentElement.dataset.theme = themeMode

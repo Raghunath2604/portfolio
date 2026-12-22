@@ -1,14 +1,21 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiLock, FiX } from 'react-icons/fi'
+import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiCheck, FiLink, FiLock, FiX } from 'react-icons/fi'
 import styles from '@/styles/sections/CaseModal.module.css'
 
+function projectSlug(project) {
+  return String(project?.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+}
+
 export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
+  const [linkCopied, setLinkCopied] = useState(false)
+
   useEffect(() => {
     if (!project) return
+    const raf = requestAnimationFrame(() => setLinkCopied(false))
     const onKey = (e) => {
       if (e.key === 'Escape') onClose()
       if (e.key === 'ArrowLeft') onPrev()
@@ -17,12 +24,22 @@ export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
+      cancelAnimationFrame(raf)
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
   }, [project, onClose, onPrev, onNext])
 
   if (!project) return null
+
+  const copyShareUrl = async () => {
+    const shareUrl = `${window.location.origin}/?project=${projectSlug(project)}`
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setLinkCopied(true)
+      setTimeout(() => setLinkCopied(false), 1800)
+    } catch {}
+  }
 
   const isInternal = project.link.startsWith('/')
   const cleanUrl = isInternal
@@ -45,6 +62,10 @@ export default function CaseModal({ project, total, onClose, onPrev, onNext }) {
           </span>
           <div className={styles.topRight}>
             <span className={styles.escHint}><kbd>ESC</kbd> TO CLOSE</span>
+            <button type="button" className={styles.shareBtn} onClick={copyShareUrl} aria-label="Copy direct link to this case study">
+              {linkCopied ? <FiCheck size={12} /> : <FiLink size={12} />}
+              <span>{linkCopied ? 'COPIED' : 'SHARE'}</span>
+            </button>
             <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close modal">
               <span>CLOSE</span>
               <FiX size={14} />

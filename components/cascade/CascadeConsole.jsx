@@ -1,16 +1,16 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { FiArrowLeft, FiRefreshCw } from 'react-icons/fi'
+import { FiArrowLeft, FiMoon, FiRefreshCw, FiSun } from 'react-icons/fi'
 
 function ProductGlyph({ id, color }) {
-  const stroke = color || '#0f172a'
+  const stroke = color || 'currentColor'
   switch (id) {
     case 'sku_anc_01':
       return (
         <svg viewBox="0 0 64 48" width="60" height="44" fill="none" aria-hidden="true">
-          <path d="M16 28V22a16 16 0 0 1 32 0v6" stroke="#0f172a" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M16 28V22a16 16 0 0 1 32 0v6" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
           <rect x="11" y="25" width="9" height="16" rx="4" fill={stroke} />
           <rect x="44" y="25" width="9" height="16" rx="4" fill={stroke} />
         </svg>
@@ -30,8 +30,8 @@ function ProductGlyph({ id, color }) {
     case 'sku_lamp_02':
       return (
         <svg viewBox="0 0 64 48" width="56" height="44" fill="none" aria-hidden="true">
-          <path d="M22 40h20" stroke="#0f172a" strokeWidth="3.5" strokeLinecap="round" />
-          <path d="M32 40V22L41 12" stroke="#0f172a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M22 40h20" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M32 40V22L41 12" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M34 9l13 5-3 7-12-5 2-7Z" fill={stroke} />
         </svg>
       )
@@ -55,7 +55,7 @@ function ProductGlyph({ id, color }) {
     case 'sku_pack_09':
       return (
         <svg viewBox="0 0 64 48" width="56" height="44" fill="none" aria-hidden="true">
-          <path d="M24 12a8 8 0 0 1 16 0" stroke="#0f172a" strokeWidth="3" strokeLinecap="round" />
+          <path d="M24 12a8 8 0 0 1 16 0" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
           <rect x="18" y="12" width="28" height="30" rx="7" fill={stroke} />
           <rect x="23" y="25" width="18" height="10" rx="3" fill="#0f172a" fillOpacity="0.2" />
         </svg>
@@ -148,6 +148,21 @@ export default function CascadeConsole() {
   const [estimator, setEstimator] = useState('DR')
   const [resetOpen, setResetOpen] = useState(false)
   const [notice, setNotice] = useState('')
+  const [themeMode, setThemeMode] = useState('light')
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('rg-theme')
+      if (saved === 'dark' || saved === 'light') {
+        requestAnimationFrame(() => setThemeMode(saved))
+      }
+    } catch {}
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = themeMode
+    try { window.localStorage.setItem('rg-theme', themeMode) } catch {}
+  }, [themeMode])
 
   const slate = useMemo(
     () => rankSlate({ exploreActive, exploreSlots, priorBonus, seed }),
@@ -194,12 +209,23 @@ export default function CascadeConsole() {
           ))}
         </nav>
 
-        <span className={styles.avatarBadge} title="Raghunathareddy GR">RG</span>
+        <div className={styles.rightControls}>
+          <button
+            type="button"
+            className={styles.themeBtn}
+            onClick={() => setThemeMode((m) => (m === 'light' ? 'dark' : 'light'))}
+            aria-label={themeMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={themeMode === 'dark' ? 'Light mode' : 'Dark mode'}
+          >
+            {themeMode === 'dark' ? <FiSun size={14} /> : <FiMoon size={14} />}
+          </button>
+          <span className={styles.avatarBadge} title="Raghunathareddy GR">RG</span>
+        </div>
       </header>
 
       <main className={styles.container}>
         {notice && (
-          <div className={styles.card} style={{ padding: '10px 16px', background: '#ecfdf5', borderColor: '#a7f3d0', color: '#065f46', fontSize: '0.78rem', fontWeight: 600 }}>
+          <div className={styles.noticeCard}>
             {notice}
           </div>
         )}
@@ -477,10 +503,10 @@ export default function CascadeConsole() {
               <aside className={styles.card}>
                 <h2 className={styles.cardTitle}>Statistical Guardrails</h2>
                 {activeExp.guardrails.map((g) => (
-                  <div key={g.label} className={styles.progressLine} style={{ borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
+                  <div key={g.label} className={styles.guardRow}>
                     <div className={styles.progressHead}>
-                      <span style={{ color: '#64748b' }}>{g.label}</span>
-                      <span style={{ color: '#047857' }}>{g.value}</span>
+                      <span className={styles.mutedText}>{g.label}</span>
+                      <span className={styles.okText}>{g.value}</span>
                     </div>
                   </div>
                 ))}
@@ -556,10 +582,10 @@ export default function CascadeConsole() {
               <div style={{ width: '17.2%', background: '#F59E0B', color: '#0f172a', fontSize: '0.7rem', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Test · 291K</div>
             </div>
             <div className={styles.grid4}>
-              <div className={styles.card} style={{ background: '#f8fafc' }}><div className={styles.kpi}><strong>406K</strong><span>Unique Users</span></div></div>
-              <div className={styles.card} style={{ background: '#f8fafc' }}><div className={styles.kpi}><strong>165K</strong><span>Catalog Items</span></div></div>
-              <div className={styles.card} style={{ background: '#f8fafc' }}><div className={styles.kpi}><strong>138</strong><span>Days Span</span></div></div>
-              <div className={styles.card} style={{ background: '#f8fafc' }}><div className={styles.kpi}><strong>0.3%</strong><span>CTR Prior</span></div></div>
+              <div className={styles.statTile}><div className={styles.kpi}><strong>406K</strong><span>Unique Users</span></div></div>
+              <div className={styles.statTile}><div className={styles.kpi}><strong>165K</strong><span>Catalog Items</span></div></div>
+              <div className={styles.statTile}><div className={styles.kpi}><strong>138</strong><span>Days Span</span></div></div>
+              <div className={styles.statTile}><div className={styles.kpi}><strong>0.3%</strong><span>CTR Prior</span></div></div>
             </div>
           </section>
         )}
@@ -596,7 +622,7 @@ export default function CascadeConsole() {
                 ['Prometheus Exporter', 'Scraping'],
                 ['NumPy Safe Fallback', 'Standby'],
               ].map(([name, st]) => (
-                <div key={name} className={styles.progressLine} style={{ borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
+                <div key={name} className={styles.guardRow}>
                   <div className={styles.progressHead}>
                     <span>{name}</span>
                     <span className={`${styles.statusPill} ${styles.okPill}`}>{st}</span>
@@ -639,8 +665,7 @@ export default function CascadeConsole() {
               {slate.slice(0, 5).map((item) => (
                 <article key={item.id} className={styles.productCard}>
                   <div
-                    className={styles.productThumb}
-                    style={{ background: item.explored ? '#fef3c7' : '#eef2ff' }}
+                    className={`${styles.productThumb} ${item.explored ? styles.thumbExplore : styles.thumbDefault}`}
                   >
                     {item.explored && <span className={styles.exploreBadge}>EXPLORE</span>}
                     <ProductGlyph id={item.id} color={item.color} />
