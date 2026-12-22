@@ -1,11 +1,15 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import styles from '@/styles/ui/StudioCursor.module.css'
 
-export default function StudioCursor({ label }) {
+export default function StudioCursor({ label: externalLabel }) {
   const dotRef = useRef(null)
   const ringRef = useRef(null)
+  const [domLabel, setDomLabel] = useState('')
+  const [pressed, setPressed] = useState(false)
+
+  const activeLabel = externalLabel || domLabel
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -24,16 +28,26 @@ export default function StudioCursor({ label }) {
       ty = e.clientY
       visible = true
       const target = e.target
-      hoveringBtn = !!(target && target.closest && target.closest('a, button, [role="button"]'))
+      const el = target && target.closest ? target.closest('[data-cursor], a, button, [role="button"]') : null
+      hoveringBtn = !!el
+      const hintEl = target && target.closest ? target.closest('[data-cursor]') : null
+      const nextHint = hintEl ? (hintEl.getAttribute('data-cursor') || '') : ''
+      setDomLabel((prev) => (prev === nextHint ? prev : nextHint))
+
       if (dotRef.current) {
         dotRef.current.style.opacity = '1'
-        dotRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%) scale(${hoveringBtn ? 0.5 : 1})`
+        dotRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%) scale(${hoveringBtn ? 0.4 : 1})`
       }
       if (ringRef.current) ringRef.current.style.opacity = '1'
     }
 
+    const onDown = () => setPressed(true)
+    const onUp = () => setPressed(false)
+
     const onLeave = () => {
       visible = false
+      setDomLabel('')
+      setPressed(false)
       if (dotRef.current) dotRef.current.style.opacity = '0'
       if (ringRef.current) ringRef.current.style.opacity = '0'
     }
@@ -42,28 +56,39 @@ export default function StudioCursor({ label }) {
       rx += (tx - rx) * 0.16
       ry += (ty - ry) * 0.16
       if (ringRef.current && visible) {
-        const scale = label ? 1.0 : hoveringBtn ? 1.4 : 1.0
+        const baseScale = activeLabel ? 1.0 : hoveringBtn ? 1.38 : 1.0
+        const scale = pressed ? baseScale * 0.84 : baseScale
         ringRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) scale(${scale})`
       }
       raf = requestAnimationFrame(loop)
     }
 
     window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('pointerdown', onDown, { passive: true })
+    window.addEventListener('pointerup', onUp, { passive: true })
     window.addEventListener('pointerleave', onLeave)
     raf = requestAnimationFrame(loop)
 
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointerleave', onLeave)
     }
-  }, [label])
+  }, [activeLabel, pressed])
+
+  const isQuietHint = activeLabel === 'DRAG'
 
   return (
     <>
       <div ref={dotRef} className={styles.dot} aria-hidden="true" />
-      <div ref={ringRef} className={`${styles.ring} ${label ? styles.labeled : ''}`} aria-hidden="true">
-        {label ? <span className={styles.label}>{label}</span> : null}
+      <div
+        ref={ringRef}
+        className={`${styles.ring} ${activeLabel ? (isQuietHint ? styles.quietLabel : styles.labeled) : ''}`}
+        aria-hidden="true"
+      >
+        {activeLabel ? <span className={styles.label}>{activeLabel}</span> : null}
       </div>
     </>
   )

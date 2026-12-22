@@ -56,10 +56,11 @@ export default function StudioBar({
             className={styles.logoBtn}
             onClick={() => onNavigate('works')}
             aria-label={profile.name.full}
+            data-cursor="TOP"
           >
-            <svg width="32" height="18" viewBox="0 0 32 18" fill="none" aria-hidden="true">
-              <ellipse cx="16" cy="9" rx="14" ry="7" stroke="currentColor" strokeWidth="2.1" />
-              <circle cx="16" cy="9" r="2.6" fill="#E11D48" />
+            <svg width="34" height="19" viewBox="0 0 32 18" fill="none" aria-hidden="true" className={styles.eyeSvg}>
+              <ellipse cx="16" cy="9" rx="14" ry="7" stroke="currentColor" strokeWidth="2.1" className={styles.eyeLid} />
+              <circle cx="16" cy="9" r="2.6" fill="#E11D48" className={styles.eyeIris} />
             </svg>
           </button>
 
@@ -101,16 +102,20 @@ export default function StudioBar({
               onClick={onToggleMusic}
               className={`${styles.musicBtn} ${musicPlaying ? styles.musicPlaying : ''}`}
               aria-pressed={musicPlaying}
+              data-cursor={musicPlaying ? 'PAUSE' : 'PLAY'}
               title="Play/Pause Kendrick Lamar, SZA — All The Stars"
             >
+              <span>{musicLoading ? 'LOADING' : musicPlaying ? 'SOUND ON' : 'ALL THE STARS'}</span>
               {musicPlaying ? (
                 <span className={styles.eqBars} aria-hidden="true">
                   <i /><i /><i />
                 </span>
               ) : (
-                <FiPlay size={11} />
+                <>
+                  <span className={styles.soundDash} aria-hidden="true" />
+                  <FiPlay size={11} className={styles.mobilePlayIcon} aria-hidden="true" />
+                </>
               )}
-              <span>{musicLoading ? 'LOADING' : musicPlaying ? 'ALL THE STARS · ON' : 'ALL THE STARS'}</span>
             </button>
             <button
               type="button"

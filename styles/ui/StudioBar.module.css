@@ -10,7 +10,7 @@
   padding: 18px clamp(16px, 3vw, 38px) 22px;
   color: var(--ink);
   pointer-events: none;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 96%, transparent) 64%, transparent 100%);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 96%, transparent) 62%, transparent 100%);
 }
 
 .footer {
@@ -25,7 +25,7 @@
   padding: 24px clamp(16px, 3vw, 38px) 14px;
   color: var(--ink);
   pointer-events: none;
-  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 96%, transparent) 54%, transparent 100%);
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 96%, transparent) 58%, transparent 100%);
 }
 
 .left,
@@ -51,6 +51,24 @@
   cursor: pointer;
 }
 
+.eyeLid {
+  transform-origin: 16px 9px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.eyeIris {
+  transform-origin: 16px 9px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.logoBtn:hover .eyeLid {
+  transform: scaleY(0.76);
+}
+
+.logoBtn:hover .eyeIris {
+  transform: scale(1.18);
+}
+
 .clock {
   font-family: var(--font-michroma), var(--font-archivo), sans-serif;
   font-size: 0.56rem;
@@ -67,7 +85,7 @@
 .nav {
   display: flex;
   align-items: center;
-  gap: clamp(14px, 2.2vw, 28px);
+  gap: clamp(14px, 2.2vw, 30px);
 }
 
 .navLink {
@@ -76,7 +94,7 @@
   padding: 4px 0;
   color: var(--ink-muted);
   font-family: var(--font-michroma), var(--font-archivo), sans-serif;
-  font-size: 0.625rem;
+  font-size: 0.61rem;
   font-weight: 400;
   -webkit-text-stroke: 0.28px currentColor;
   letter-spacing: 0.08em;
@@ -85,90 +103,116 @@
   transition: color 0.18s ease;
 }
 
+.navLink::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  border-bottom: 1.5px dotted #e11d48;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .navLink:hover,
 .active {
   color: var(--ink);
+}
+
+.active::after {
+  transform: scaleX(1);
 }
 
 .navLabelShort {
   display: none;
 }
 
-.active::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  border-bottom: 1.5px solid #e11d48;
-}
-
 .right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
 }
 
 .iconBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--panel-border);
-  background: var(--pill-bg);
-  color: var(--ink);
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: none;
+  color: var(--ink-muted);
   cursor: pointer;
-  transition: border-color 0.18s ease;
+  transition: color 0.18s ease, transform 0.24s ease;
 }
 
 .iconBtn:hover {
-  border-color: var(--ink);
+  color: var(--ink);
+  transform: rotate(18deg);
 }
 
 .musicGroup {
   display: inline-flex;
-  align-items: stretch;
-  border: 1px solid var(--panel-border);
-  background: var(--pill-bg);
+  align-items: center;
+  gap: 10px;
 }
 
 .musicBtn,
 .dockBtn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 9px;
   background: none;
   border: none;
+  padding: 4px 0;
   color: var(--ink);
   cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease;
+  transition: color 0.18s ease, opacity 0.18s ease;
 }
 
 .musicBtn {
-  padding: 6px 10px;
   font-family: var(--font-michroma), var(--font-archivo), sans-serif;
-  font-size: 0.54rem;
+  font-size: 0.56rem;
   font-weight: 400;
-  letter-spacing: 0.07em;
+  -webkit-text-stroke: 0.22px currentColor;
+  letter-spacing: 0.08em;
   white-space: nowrap;
 }
 
-.musicBtn:hover,
+.musicBtn:hover {
+  color: #e11d48;
+}
+
 .musicPlaying {
-  background: var(--ink);
-  color: var(--bg);
+  color: #e11d48;
+}
+
+.soundDash {
+  display: inline-block;
+  width: 18px;
+  height: 1.5px;
+  background: currentColor;
+  transition: width 0.22s ease, background 0.18s ease;
+}
+
+.musicBtn:hover .soundDash {
+  width: 24px;
+  background: #e11d48;
+}
+
+.mobilePlayIcon {
+  display: none;
 }
 
 .dockBtn {
-  padding: 6px 8px;
-  border-left: 1px solid var(--panel-border);
+  color: var(--ink-muted);
+  padding: 4px;
 }
 
 .dockBtn:hover,
 .dockBtnOpen {
-  background: #e11d48;
-  color: #ffffff;
+  color: #e11d48;
 }
 
 .copy {
@@ -183,30 +227,31 @@
   display: inline-flex;
   align-items: flex-end;
   gap: 2px;
-  height: 10px;
-  width: 11px;
+  height: 11px;
+  width: 18px;
+  justify-content: center;
 }
 
 .eqBars i {
   display: block;
   width: 2px;
-  height: 4px;
+  height: 5px;
   background: #e11d48;
-  animation: eqBounce 0.72s ease-in-out infinite alternate;
+  animation: eqBounce 0.68s ease-in-out infinite alternate;
 }
 
 .eqBars i:nth-child(2) {
-  animation-delay: 0.18s;
-  height: 9px;
+  animation-delay: 0.16s;
+  height: 10px;
 }
 
 .eqBars i:nth-child(3) {
-  animation-delay: 0.34s;
-  height: 6px;
+  animation-delay: 0.32s;
+  height: 7px;
 }
 
 @keyframes eqBounce {
-  from { transform: scaleY(0.32); }
+  from { transform: scaleY(0.28); }
   to { transform: scaleY(1); }
 }
 
@@ -255,7 +300,11 @@
   letter-spacing: 0.07em;
   cursor: pointer;
   white-space: nowrap;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.25s ease, color 0.18s ease;
+}
+
+.gravityBtn[aria-pressed='true'] {
+  color: #e11d48;
 }
 
 .hidden {
@@ -269,11 +318,12 @@
   height: 18px;
   border-radius: 999px;
   background: var(--line);
-  transition: background 0.25s ease;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 
 .trackOn {
   background: #e11d48;
+  box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.14);
 }
 
 .thumb {
@@ -292,7 +342,7 @@
   transform: translateX(16px);
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1080px) {
   .clock,
   .hintBtn {
     display: none;
@@ -301,7 +351,7 @@
 
 @media (max-width: 680px) {
   .header {
-    padding: 12px 10px 14px;
+    padding: 12px 12px 14px;
     gap: 8px;
   }
   .left {
@@ -312,12 +362,12 @@
     height: 14px;
   }
   .footer {
-    padding: 16px 12px 12px;
+    padding: 30px 12px 12px;
     gap: 10px;
-    background: linear-gradient(to top, var(--bg) 42%, transparent 100%);
+    background: linear-gradient(to top, var(--bg) 52%, color-mix(in srgb, var(--bg) 92%, transparent) 72%, transparent 100%);
   }
   .nav {
-    gap: 6px;
+    gap: 7px;
   }
   .navLink {
     font-size: 0.44rem;
@@ -335,18 +385,32 @@
   .iconBtn {
     width: 25px;
     height: 25px;
+    border: 1px solid var(--panel-border);
+    background: var(--pill-bg);
+    color: var(--ink);
   }
-  .musicBtn span {
+  .musicGroup {
+    gap: 0;
+    border: 1px solid var(--panel-border);
+    background: var(--pill-bg);
+  }
+  .musicBtn > span:first-child,
+  .soundDash {
     display: none;
+  }
+  .mobilePlayIcon {
+    display: block;
   }
   .musicBtn {
     padding: 5px 6px;
   }
   .dockBtn {
     padding: 5px 6px;
+    border-left: 1px solid var(--panel-border);
+    color: var(--ink);
   }
   .copy {
-    font-size: 0.4rem;
+    font-size: 0.42rem;
     letter-spacing: 0.03em;
   }
   .gravityBtn {

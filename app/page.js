@@ -7,12 +7,21 @@ import profile from '@/data/profile.json'
 import { musicPlayer } from '@/lib/musicPlayer'
 import StudioBar from '@/components/ui/StudioBar'
 import StudioCursor from '@/components/ui/StudioCursor'
+import StudioLoader from '@/components/ui/StudioLoader'
 import MusicDock from '@/components/ui/MusicDock'
 import StudioStage from '@/components/sections/StudioStage'
 import CaseModal from '@/components/sections/CaseModal'
 import QuickJump from '@/components/ui/QuickJump'
 
 const StudioRoomCanvas = dynamic(() => import('@/components/three/StudioRoomCanvas'), { ssr: false })
+
+const CHAPTERS = [
+  { id: 'works', num: '01' },
+  { id: 'about', num: '02' },
+  { id: 'work', num: '03' },
+  { id: 'index', num: '04' },
+  { id: 'contact', num: '05' },
+]
 
 export default function Home() {
   const lenisRef = useRef(null)
@@ -21,11 +30,15 @@ export default function Home() {
   const scrollVelocityRef = useRef(0)
   const sectionWeightsRef = useRef({ works: 1, about: 0, work: 0, index: 0, contact: 0 })
   const progressBarRef = useRef(null)
+  const toastTimerRef = useRef(null)
 
   const [activeCategory, setActiveCategory] = useState('ALL')
   const [zeroGravity, setZeroGravity] = useState(false)
+  const [gravityToast, setGravityToast] = useState({ open: false, text: '' })
   const [themeMode, setThemeMode] = useState('light')
   const [hoveredProject, setHoveredProject] = useState(null)
+  const [isDragging, setIsDragging] = useState(false)
+  const [entered, setEntered] = useState(false)
   const [selectedProject, setSelectedProject] = useState(null)
   const [activeView, setActiveView] = useState('works')
   const [dockOpen, setDockOpen] = useState(false)
@@ -43,7 +56,6 @@ export default function Home() {
     []
   )
 
-  // Hydrate persisted theme preference cleanly post-mount (zero SSR mismatch)
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem('rg-theme')
@@ -58,7 +70,6 @@ export default function Home() {
     try { window.localStorage.setItem('rg-theme', themeMode) } catch {}
   }, [themeMode])
 
-  // Global Cmd+K / Ctrl+K quick jump palette shortcut
   useEffect(() => {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -69,6 +80,12 @@ export default function Home() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    }
   }, [])
 
   useEffect(() => {
@@ -106,7 +123,6 @@ export default function Home() {
       const iEl = document.getElementById('index')
       const cEl = document.getElementById('contact')
 
-      // Local normalized progress (0 -> 1) strictly across the 240vh #works falling runway
       if (wEl) {
         const wr = wEl.getBoundingClientRect()
         const runway = Math.max(1, wr.height - vh)
@@ -174,6 +190,16 @@ export default function Home() {
     setThemeMode((m) => (m === 'light' ? 'dark' : 'light'))
   }, [])
 
+  const handleToggleZeroGravity = useCallback(() => {
+    const next = !zeroGravity
+    setZeroGravity(next)
+    setGravityToast({ open: true, text: next ? 'ZERO GRAVITY · ENGAGED' : 'HELIX ORBIT · RESTORED' })
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    toastTimerRef.current = setTimeout(() => {
+      setGravityToast((prev) => ({ ...prev, open: false }))
+    }, 2200)
+  }, [zeroGravity])
+
   const handleNavigate = useCallback((id) => {
     setSelectedProject(null)
     const target = document.getElementById(id)
@@ -198,18 +224,23 @@ export default function Home() {
     })
   }, [allProjects])
 
+  const cursorLabel = isDragging ? 'SPIN' : hoveredProject ? 'OPEN' : ''
+
   return (
     <main style={{ position: 'relative', width: '100%', minHeight: '100svh' }}>
+      <StudioLoader onReady={() => setEntered(true)} />
       <div ref={progressBarRef} className="scrollThread" aria-hidden="true" />
-      <StudioCursor label={hoveredProject ? 'OPEN' : ''} />
+      <StudioCursor label={cursorLabel} />
 
       <StudioRoomCanvas
         projects={allProjects}
         activeCategory={activeCategory}
         zeroGravity={zeroGravity}
         themeMode={themeMode}
+        entered={entered}
         onSelectProject={setSelectedProject}
         onHoverProject={setHoveredProject}
+        onDragChange={setIsDragging}
         scrollProgressRef={scrollProgressRef}
         worksLocalRef={worksLocalRef}
         scrollVelocityRef={scrollVelocityRef}
@@ -223,13 +254,43 @@ export default function Home() {
         musicPlaying={musicState.playing}
         musicLoading={musicState.loading}
         dockOpen={dockOpen}
-        onToggleZeroGravity={() => setZeroGravity((v) => !v)}
+        onToggleZeroGravity={handleToggleZeroGravity}
         onToggleTheme={handleToggleTheme}
         onToggleMusic={handleToggleMusic}
         onToggleDock={() => setDockOpen((d) => !d)}
         onOpenPalette={() => setPaletteOpen(true)}
         onNavigate={handleNavigate}
       />
+
+      {/* Minimalist chapter tick rail (hidden on hero & mobile) */}
+      <aside
+        className={`chapterRail ${activeView === 'works' ? 'chapterRailHidden' : ''}`}
+        aria-label="Chapter progress"
+      >
+        {CHAPTERS.map((ch) => (
+          <button
+            key={ch.id}
+            type="button"
+            onClick={() => handleNavigate(ch.id)}
+            aria-label={`Jump to ${ch.id}`}
+            title={ch.id.toUpperCase()}
+            className={`chapterTick ${activeView === ch.id ? 'chapterTickActive' : ''}`}
+          >
+            <span>{ch.num}</span>
+            <i aria-hidden="true" />
+          </button>
+        ))}
+      </aside>
+
+      {/* Brief atmospheric state pulse when toggling Zero Gravity */}
+      <div
+        className={`modeToast ${gravityToast.open ? 'modeToastVisible' : ''}`}
+        role="status"
+        aria-live="polite"
+      >
+        <i aria-hidden="true" />
+        <span>{gravityToast.text}</span>
+      </div>
 
       <MusicDock
         open={dockOpen}
@@ -269,7 +330,7 @@ export default function Home() {
         onNavigate={handleNavigate}
         onSelectProject={(p) => { setPaletteOpen(false); setSelectedProject(p) }}
         onToggleTheme={handleToggleTheme}
-        onToggleZeroGravity={() => setZeroGravity((v) => !v)}
+        onToggleZeroGravity={handleToggleZeroGravity}
         onToggleMusic={handleToggleMusic}
       />
     </main>

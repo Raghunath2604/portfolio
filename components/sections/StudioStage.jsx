@@ -42,6 +42,7 @@ export default function StudioStage({
   onToggleMusic,
 }) {
   const rootRef = useRef(null)
+  const aboutRef = useRef(null)
   const [copied, setCopied] = useState(false)
   const [indexFilter, setIndexFilter] = useState('ALL')
   const [rowPreview, setRowPreview] = useState({ project: null, x: 0, y: 0 })
@@ -84,6 +85,39 @@ export default function StudioStage({
     return () => ctx.revert()
   }, [])
 
+  // Pointer-driven subtle depth parallax on floating #about text columns
+  useEffect(() => {
+    const el = aboutRef.current
+    if (!el) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+
+    let tx = 0
+    let ty = 0
+    let cx = 0
+    let cy = 0
+    let raf = 0
+
+    const onMove = (e) => {
+      tx = ((e.clientX / Math.max(1, window.innerWidth)) - 0.5) * 2
+      ty = ((e.clientY / Math.max(1, window.innerHeight)) - 0.5) * 2
+    }
+    const tick = () => {
+      cx += (tx - cx) * 0.08
+      cy += (ty - cy) * 0.08
+      el.style.setProperty('--px', cx.toFixed(4))
+      el.style.setProperty('--py', cy.toFixed(4))
+      raf = requestAnimationFrame(tick)
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: true })
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('pointermove', onMove)
+    }
+  }, [])
+
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(profile.email)
@@ -103,6 +137,7 @@ export default function StudioStage({
             <span className={styles.microLabel}>PORTFOLIO</span>
             <p className={styles.bareName}>{profile.name.full.toUpperCase()}</p>
             <p className={styles.bareMeta}>BENGALURU · AI/ML &apos;27</p>
+            <p className={styles.bareStack}>PYTORCH · GO · K8S · REDIS</p>
             <div className={styles.bareLinks}>
               <Link href="/cascade" className={styles.bareLink}>
                 <span>CASCADE DEMO</span>
@@ -158,7 +193,7 @@ export default function StudioStage({
       </section>
 
       {/* ── 02. ABOUT: Pure 6g-studio Luminous White-Clay Centerpiece (NO boxes!) ── */}
-      <section id="about" className={styles.aboutSection} aria-label="About Raghunathareddy GR">
+      <section ref={aboutRef} id="about" className={styles.aboutSection} aria-label="About Raghunathareddy GR">
         <div className={styles.aboutGrid}>
           <div className={styles.aboutColLeft}>
             <div className={styles.floatBlock}>
@@ -231,6 +266,7 @@ export default function StudioStage({
                   <button
                     type="button"
                     className={styles.caseMediaBtn}
+                    data-cursor="CASE"
                     onClick={() => onSelectProject(proj)}
                     aria-label={`Inspect ${proj.title} case study`}
                   >
@@ -393,19 +429,32 @@ export default function StudioStage({
               className={styles.rowPreviewCard}
               aria-hidden="true"
               style={{
-                transform: `translate3d(${Math.min(rowPreview.x + 48, (typeof window !== 'undefined' ? window.innerWidth : 1440) - 294)}px, ${Math.max(84, rowPreview.y - 102)}px, 0)`,
+                transform: (() => {
+                  const vw = typeof window !== 'undefined' ? window.innerWidth : 1440
+                  const vh = typeof window !== 'undefined' ? window.innerHeight : 900
+                  const cardW = 264
+                  const cardH = 196
+                  const placeLeft = rowPreview.x > vw * 0.56
+                  const rawX = placeLeft ? rowPreview.x - cardW - 44 : Math.max(vw * 0.52, rowPreview.x + 56)
+                  const px = Math.max(20, Math.min(vw - cardW - 24, rawX))
+                  const py = Math.max(84, Math.min(vh - cardH - 64, rowPreview.y - cardH * 0.5))
+                  return `translate3d(${px}px, ${py}px, 0)`
+                })(),
               }}
             >
               <Image
                 src={rowPreview.project.image.replace(/\.png$/i, '.webp')}
                 alt=""
-                width={262}
-                height={164}
+                width={264}
+                height={165}
                 loading="eager"
                 unoptimized
                 className={styles.rowPreviewImg}
               />
-              <span className={styles.rowPreviewMeta}>{rowPreview.project.title}</span>
+              <span className={styles.rowPreviewMeta}>
+                <span>{rowPreview.project.index}</span>
+                <strong>{rowPreview.project.title}</strong>
+              </span>
             </div>
           )}
 

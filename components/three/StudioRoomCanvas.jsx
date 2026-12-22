@@ -83,6 +83,7 @@ const AVATAR_FRAG = `
   uniform float uClayReady;
   uniform float uClayBlend;
   uniform float uOpacity;
+  uniform float uDark;
   uniform float uTime;
   varying vec2 vUv;
 
@@ -95,18 +96,25 @@ const AVATAR_FRAG = `
     vec2 clayUv = vec2((vUv.x - 0.5) * 1.142857 + 0.5, vUv.y);
     vec4 cc = (clayUv.x >= 0.0 && clayUv.x <= 1.0) ? texture2D(uClay, clayUv) : vec4(0.0);
 
+    // Museum-grade spotlight toning for white porcelain clay in dark mode
+    float edgeV = 1.0 - smoothstep(0.32, 0.72, distance(clayUv, vec2(0.5, 0.52)));
+    float clayTone = mix(1.0, mix(0.68, 0.88, edgeV), uDark);
+    vec3 clayRgb = cc.rgb;
+    float redLead = clayRgb.r - max(clayRgb.g, clayRgb.b);
+    float redGlow = smoothstep(0.18, 0.55, redLead);
+    // Keep crimson sneaker electric even when marble body dims slightly in dark gallery
+    clayRgb = mix(clayRgb * clayTone, clayRgb * mix(1.0, 1.08, uDark), redGlow);
+
     float wantClay = step(0.5, uClayBlend);
     float useClay = wantClay * uClayReady;
     if (mix(uReady0, uClayReady, wantClay) < 0.5) discard;
 
-    vec4 col = mix(colorPose, cc, useClay);
-    float morphFade = abs(uClayBlend * 2.0 - 1.0);
+    vec4 col = mix(colorPose, vec4(clayRgb, cc.a), useClay);
+    float morphFade = smoothstep(0.0, 0.92, abs(uClayBlend * 2.0 - 1.0));
 
     // Subtle crisp neon crimson aura right around the clay red sneaker (echoing 6g-studio About!)
-    float redLead = cc.r - max(cc.g, cc.b);
-    float redGlow = smoothstep(0.18, 0.55, redLead) * useClay;
     float pulse = 0.85 + 0.15 * sin(uTime * 2.8);
-    col.rgb += vec3(0.32, 0.02, 0.07) * redGlow * pulse;
+    col.rgb += vec3(0.34, 0.02, 0.08) * redGlow * useClay * pulse;
 
     if (col.a < 0.04) discard;
     gl_FragColor = vec4(col.rgb, smoothstep(0.06, 0.65, col.a) * uOpacity * morphFade);
@@ -171,7 +179,12 @@ const CARD_FRAG = `
     float border = smoothstep(-0.022, -0.004, d) * (1.0 - smoothstep(-0.004, 0.014, d));
     vec3 idleBorder = mix(vec3(0.10, 0.10, 0.12), vec3(0.92, 0.92, 0.95), uDark);
     vec3 borderCol = mix(idleBorder, vec3(0.882, 0.114, 0.282), uHover);
-    col = mix(col, borderCol, border * mix(mix(0.20, 0.30, uDark), 0.98, uHover));
+    col = mix(col, borderCol, border * mix(mix(0.22, 0.32, uDark), 0.98, uHover));
+
+    // Crisp diagonal studio glass sheen sweeping across hovered floating plates
+    float diag = (vUv.x * 0.85 + vUv.y * 0.55) - (0.35 + uHover * 0.55);
+    float sheen = exp(-diag * diag * 28.0) * uHover * 0.16;
+    col += vec3(sheen);
 
     gl_FragColor = vec4(col, mask * uOpacity);
   }
@@ -244,55 +257,156 @@ const LENS_FRAG = `
 
 function buildSpecPlateTexture(project) {
   const c = document.createElement('canvas')
-  c.width = 960
-  c.height = 600
+  c.width = 1280
+  c.height = 800
   const ctx = c.getContext('2d')
   const dark = project.palette !== 'light'
-  ctx.fillStyle = dark ? '#0f1014' : '#f4f4f6'
+
+  // Crisp studio base with subtle radial depth gradient
+  const grad = ctx.createLinearGradient(0, 0, c.width, c.height)
+  if (dark) {
+    grad.addColorStop(0, '#0a0b0f')
+    grad.addColorStop(1, '#14161e')
+  } else {
+    grad.addColorStop(0, '#ffffff')
+    grad.addColorStop(1, '#f2f3f7')
+  }
+  ctx.fillStyle = grad
   ctx.fillRect(0, 0, c.width, c.height)
 
-  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(17,17,19,0.14)'
+  // Blueprint micro-grid
+  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.045)' : 'rgba(17,17,19,0.045)'
+  ctx.lineWidth = 1
+  for (let gx = 64; gx < c.width; gx += 64) {
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, c.height); ctx.stroke()
+  }
+  for (let gy = 64; gy < c.height; gy += 64) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(c.width, gy); ctx.stroke()
+  }
+
+  // Outer editorial frame + top browser-style chrome strip
+  ctx.fillStyle = dark ? 'rgba(255,255,255,0.03)' : 'rgba(17,17,19,0.03)'
+  ctx.fillRect(0, 0, c.width, 60)
+  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(17,17,19,0.12)'
   ctx.lineWidth = 2
-  ctx.strokeRect(24, 24, c.width - 48, c.height - 48)
+  ctx.beginPath(); ctx.moveTo(0, 60); ctx.lineTo(c.width, 60); ctx.stroke()
+  ctx.strokeRect(1, 1, c.width - 2, c.height - 2)
 
+  // Chrome status dots & repo slug
+  const dotCol = dark ? 'rgba(255,255,255,0.28)' : 'rgba(17,17,19,0.24)'
+  ;[36, 62, 88].forEach((dx) => {
+    ctx.fillStyle = dotCol
+    ctx.beginPath(); ctx.arc(dx, 30, 6, 0, Math.PI * 2); ctx.fill()
+  })
+  ctx.fillStyle = dark ? 'rgba(244,244,246,0.58)' : 'rgba(17,17,19,0.58)'
+  ctx.font = '600 22px monospace'
+  ctx.fillText(`github.com/Raghunath2604/${project.title}`, 124, 38)
   ctx.fillStyle = '#e11d48'
-  ctx.font = 'bold 28px monospace'
-  ctx.fillText(`${project.index} / ${project.category}`, 58, 92)
+  ctx.font = 'bold 22px monospace'
+  ctx.fillText(`${project.index} / ${project.category}`, 960, 38)
 
-  ctx.fillStyle = dark ? '#f4f4f6' : '#111113'
-  ctx.font = 'bold 64px sans-serif'
-  ctx.fillText(project.title, 58, 178)
+  // Header typography
+  ctx.fillStyle = dark ? '#ffffff' : '#0f1014'
+  ctx.font = 'bold 78px sans-serif'
+  ctx.fillText(project.title, 68, 178)
 
   ctx.fillStyle = dark ? 'rgba(244,244,246,0.68)' : 'rgba(17,17,19,0.62)'
-  ctx.font = '28px sans-serif'
-  ctx.fillText((project.subtitle || '').slice(0, 48), 58, 232)
+  ctx.font = '32px sans-serif'
+  ctx.fillText((project.subtitle || '').slice(0, 56), 68, 232)
 
+  // Live telemetry graphic (deterministic visual tailored per project index)
+  const plotX = 68
+  const plotY = 278
+  const plotW = 1144
+  const plotH = 148
+  ctx.fillStyle = dark ? 'rgba(255,255,255,0.03)' : 'rgba(17,17,19,0.03)'
+  ctx.fillRect(plotX, plotY, plotW, plotH)
+  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.09)' : 'rgba(17,17,19,0.09)'
+  ctx.lineWidth = 1.5
+  ctx.strokeRect(plotX, plotY, plotW, plotH)
+
+  if (project.index === '08') {
+    // HPA replica scaling & p95 latency drop bars
+    const bars = [0.95, 0.72, 0.56, 0.42, 0.34, 0.28, 0.24, 0.20, 0.17, 0.16, 0.15, 0.14]
+    bars.forEach((h, bi) => {
+      const bw = 64
+      const bx = plotX + 42 + bi * 90
+      const bh = Math.max(18, h * (plotH - 42))
+      ctx.fillStyle = bi < 3 ? '#e11d48' : (dark ? 'rgba(244,244,246,0.72)' : 'rgba(17,17,19,0.78)')
+      ctx.fillRect(bx, plotY + plotH - 22 - bh, bw, bh)
+    })
+  } else if (project.index === '09') {
+    // Point-in-time ROC curve / indexed scan comparison curve
+    const pts = [0.08, 0.24, 0.46, 0.62, 0.74, 0.81, 0.86, 0.89, 0.91, 0.93, 0.94, 0.95]
+    ctx.strokeStyle = '#e11d48'
+    ctx.lineWidth = 5
+    ctx.beginPath()
+    pts.forEach((py, pi) => {
+      const x = plotX + 36 + (pi / (pts.length - 1)) * (plotW - 72)
+      const y = plotY + plotH - 22 - py * (plotH - 44)
+      if (pi === 0) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    })
+    ctx.stroke()
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.2)' : 'rgba(17,17,19,0.2)'
+    ctx.lineWidth = 2
+    ctx.setLineDash([8, 8])
+    ctx.beginPath()
+    ctx.moveTo(plotX + 36, plotY + plotH - 22)
+    ctx.lineTo(plotX + plotW - 36, plotY + 22)
+    ctx.stroke()
+    ctx.setLineDash([])
+  } else {
+    // DistilBERT accuracy + drift control band
+    const vals = [0.68, 0.75, 0.81, 0.85, 0.88, 0.90, 0.91, 0.915, 0.918, 0.916, 0.918, 0.919]
+    ctx.fillStyle = 'rgba(225,29,72,0.12)'
+    ctx.fillRect(plotX + 24, plotY + 24, plotW - 48, 38)
+    ctx.strokeStyle = '#10b981'
+    ctx.lineWidth = 5
+    ctx.beginPath()
+    vals.forEach((vy, vi) => {
+      const x = plotX + 36 + (vi / (vals.length - 1)) * (plotW - 72)
+      const y = plotY + plotH - 22 - ((vy - 0.55) / 0.45) * (plotH - 44)
+      if (vi === 0) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    })
+    ctx.stroke()
+  }
+
+  // Three prominent tabular KPI cells
   const metrics = project.metrics || []
   metrics.slice(0, 3).forEach((m, i) => {
-    const x = 54 + i * 282
-    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(17,17,19,0.12)'
-    ctx.beginPath()
-    ctx.moveTo(x, 305)
-    ctx.lineTo(x + 240, 305)
-    ctx.stroke()
+    const x = 68 + i * 384
+    ctx.fillStyle = '#e11d48'
+    ctx.fillRect(x, 472, 42, 4)
 
     const val = String(m.value || '')
-    const px = val.length > 10 ? 32 : val.length > 7 ? 40 : 48
-    ctx.fillStyle = dark ? '#ffffff' : '#111113'
+    const px = val.length > 10 ? 44 : val.length > 7 ? 56 : 66
+    ctx.fillStyle = dark ? '#ffffff' : '#0f1014'
     ctx.font = `bold ${px}px monospace`
-    ctx.fillText(val, x, 376, 236)
+    ctx.fillText(val, x, 558, 348)
 
     ctx.fillStyle = dark ? 'rgba(244,244,246,0.58)' : 'rgba(17,17,19,0.58)'
-    ctx.font = '20px monospace'
-    ctx.fillText(String(m.label || '').toUpperCase(), x, 418, 236)
+    ctx.font = 'bold 22px monospace'
+    ctx.fillText(String(m.label || '').toUpperCase(), x, 602, 348)
   })
 
-  ctx.fillStyle = dark ? 'rgba(244,244,246,0.55)' : 'rgba(17,17,19,0.55)'
-  ctx.font = '24px monospace'
-  ctx.fillText((project.tech || []).slice(0, 5).join(' · '), 58, 522)
+  // Bottom tech pills strip
+  ctx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(17,17,19,0.07)'
+  let tx = 68
+  ctx.font = 'bold 24px monospace'
+  ;(project.tech || []).slice(0, 5).forEach((tag) => {
+    const w = ctx.measureText(tag).width + 38
+    ctx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(17,17,19,0.06)'
+    ctx.fillRect(tx, 668, w, 50)
+    ctx.fillStyle = dark ? '#e4e4e8' : '#18181b'
+    ctx.fillText(tag, tx + 19, 701)
+    tx += w + 14
+  })
 
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 4
   return tex
 }
 
@@ -323,8 +437,10 @@ export default function StudioRoomCanvas({
   activeCategory,
   zeroGravity,
   themeMode,
+  entered = true,
   onSelectProject,
   onHoverProject,
+  onDragChange,
   scrollProgressRef,
   worksLocalRef,
   scrollVelocityRef,
@@ -334,14 +450,18 @@ export default function StudioRoomCanvas({
   const categoryRef = useRef(activeCategory)
   const zeroGRef = useRef(zeroGravity)
   const darkTargetRef = useRef(themeMode === 'dark' ? 1 : 0)
+  const enteredRef = useRef(entered)
   const onSelectRef = useRef(onSelectProject)
   const onHoverRef = useRef(onHoverProject)
+  const onDragRef = useRef(onDragChange)
 
   useEffect(() => { categoryRef.current = activeCategory }, [activeCategory])
   useEffect(() => { zeroGRef.current = zeroGravity }, [zeroGravity])
   useEffect(() => { darkTargetRef.current = themeMode === 'dark' ? 1 : 0 }, [themeMode])
+  useEffect(() => { enteredRef.current = entered }, [entered])
   useEffect(() => { onSelectRef.current = onSelectProject }, [onSelectProject])
   useEffect(() => { onHoverRef.current = onHoverProject }, [onHoverProject])
+  useEffect(() => { onDragRef.current = onDragChange }, [onDragChange])
 
   useEffect(() => {
     const mount = mountRef.current
@@ -443,6 +563,7 @@ export default function StudioRoomCanvas({
         uClayReady: { value: 0 },
         uClayBlend: { value: 0 },
         uOpacity: { value: 1 },
+        uDark: { value: darkTargetRef.current },
         uTime: { value: 0 },
         uVelocity: { value: 0 },
         uMouseX: { value: 0 },
@@ -451,6 +572,7 @@ export default function StudioRoomCanvas({
 
     const avatarMesh = new THREE.Mesh(avatarGeo, avatarMat)
     avatarMesh.visible = false
+    avatarMesh.renderOrder = 3
     avatarGroup.add(avatarMesh)
 
     const initFallbackTurntable = () => {
@@ -505,7 +627,63 @@ export default function StudioRoomCanvas({
     const glowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: 0 })
     const glowMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), glowMat)
     glowMesh.position.set(0.05, -2.05, -0.08)
+    glowMesh.renderOrder = 1
     avatarGroup.add(glowMesh)
+
+    // Soft studio cyclorama contact shadow beneath the sneakers in #works
+    const shadowCanvas = document.createElement('canvas')
+    shadowCanvas.width = 256
+    shadowCanvas.height = 128
+    const sctx = shadowCanvas.getContext('2d')
+    const sg = sctx.createRadialGradient(128, 64, 6, 128, 64, 118)
+    sg.addColorStop(0, 'rgba(17, 17, 19, 0.22)')
+    sg.addColorStop(0.45, 'rgba(17, 17, 19, 0.08)')
+    sg.addColorStop(1, 'rgba(17, 17, 19, 0)')
+    sctx.fillStyle = sg
+    sctx.fillRect(0, 0, 256, 128)
+    const shadowTex = new THREE.CanvasTexture(shadowCanvas)
+    const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.72 })
+    const shadowGeo = new THREE.PlaneGeometry(3.2, 0.85)
+    const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat)
+    shadowMesh.position.set(0, -2.42, -0.35)
+    shadowMesh.renderOrder = 0
+    scene.add(shadowMesh)
+
+    // Whisper-subtle atmospheric depth motes rushing upward as you fall (+ drifting in Zero-G)
+    const moteCount = 110
+    const motePos = new Float32Array(moteCount * 3)
+    const moteSeed = new Float32Array(moteCount)
+    for (let i = 0; i < moteCount; i++) {
+      motePos[i * 3 + 0] = (Math.random() - 0.5) * 14.5
+      motePos[i * 3 + 1] = (Math.random() - 0.5) * 10.5
+      motePos[i * 3 + 2] = -3.8 + Math.random() * 6.5
+      moteSeed[i] = Math.random() * Math.PI * 2
+    }
+    const moteGeo = new THREE.BufferGeometry()
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3))
+    const moteCanvas = document.createElement('canvas')
+    moteCanvas.width = 32
+    moteCanvas.height = 32
+    const mctx = moteCanvas.getContext('2d')
+    const mg = mctx.createRadialGradient(16, 16, 1, 16, 16, 15)
+    mg.addColorStop(0, 'rgba(255,255,255,1)')
+    mg.addColorStop(0.5, 'rgba(255,255,255,0.45)')
+    mg.addColorStop(1, 'rgba(255,255,255,0)')
+    mctx.fillStyle = mg
+    mctx.fillRect(0, 0, 32, 32)
+    const moteTex = new THREE.CanvasTexture(moteCanvas)
+    const moteMat = new THREE.PointsMaterial({
+      size: 0.085,
+      map: moteTex,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.24,
+      color: new THREE.Color('#27272a'),
+      sizeAttenuation: true,
+    })
+    const dustPoints = new THREE.Points(moteGeo, moteMat)
+    dustPoints.renderOrder = 1
+    scene.add(dustPoints)
 
     // ── 3D Helical Falling Vortex of ALL 10 Real Engineering Plates ──
     const cardsGroup = new THREE.Group()
@@ -551,8 +729,8 @@ export default function StudioRoomCanvas({
       // Golden-ratio spiral distribution so cards wrap cleanly top -> bottom, front -> back!
       const baseAngle = i * 2.39996 + 0.35
       const baseY = ((i / Math.max(1, projects.length)) - 0.5) * HEIGHT_SPAN
-      const rx = isNarrow ? 2.35 : (3.85 + (i % 3) * 0.48)
-      const rz = isNarrow ? 1.85 : (3.15 + (i % 2) * 0.48)
+      const rx = isNarrow ? 2.55 : (4.30 + (i % 3) * 0.50)
+      const rz = isNarrow ? 1.85 : (3.00 + (i % 2) * 0.44)
 
       cardsGroup.add(mesh)
       return {
@@ -596,6 +774,7 @@ export default function StudioRoomCanvas({
       dragStartX = e.clientX
       dragLastX = e.clientX
       dragMoved = 0
+      onDragRef.current?.(true)
     }
 
     const onMove = (e) => {
@@ -620,9 +799,13 @@ export default function StudioRoomCanvas({
       }
     }
 
-    const onUp = () => { dragging = false }
+    const onUp = () => {
+      dragging = false
+      onDragRef.current?.(false)
+    }
     const onLeave = () => {
       dragging = false
+      onDragRef.current?.(false)
       pointer.set(-5, -5)
       if (hoveredIdx !== -1) {
         hoveredIdx = -1
@@ -666,6 +849,7 @@ export default function StudioRoomCanvas({
     let rafId = 0
     let lastTime = 0
     let smoothRotY = 0
+    let enterAmt = enteredRef.current ? 1 : 0.0
     const tmpTarget = new THREE.Vector3()
     const lookTarget = new THREE.Vector3()
 
@@ -720,11 +904,47 @@ export default function StudioRoomCanvas({
 
       const bobY = reduced ? 0 : Math.sin(t * 1.45) * (zeroGRef.current ? 0.28 : 0.14)
       const avTargetX = (wContact > 0.35 && !narrowNow && wAbout < 0.2) ? 2.85 : 0.0
-      const avScale = narrowNow ? 0.84 : (targetClayBlend > 0.5 ? 0.96 : 1.02)
+      enterAmt += ((enteredRef.current ? 1 : 0) - enterAmt) * 0.075
+      const enterEase = 0.90 + 0.10 * enterAmt
+      const avScale = (narrowNow ? 0.84 : (targetClayBlend > 0.5 ? 0.96 : 1.02)) * enterEase
 
-      avatarGroup.position.x += (avTargetX + mouseSmooth.x * 0.12 - avatarGroup.position.x) * 0.09
-      avatarGroup.position.y = bobY + (targetClayBlend > 0.5 ? 0.06 : 0.0)
+      const xEase = narrowNow ? 1.0 : (1.0 - Math.exp(-8.5 * Math.max(dt, 0.016)))
+      avatarGroup.position.x += (avTargetX + mouseSmooth.x * 0.12 - avatarGroup.position.x) * xEase
+      avatarGroup.position.y = bobY + (targetClayBlend > 0.5 ? 0.06 : 0.0) - (1.0 - enterAmt) * 0.35
       avatarGroup.position.z = 0.0
+
+      // Anchor studio contact shadow beneath sneakers in #works
+      const shadowVis = Math.max(0, wWorks - 0.12) * Math.min(1, 1.0 - targetClayBlend) * enterAmt
+      shadowMesh.visible = shadowVis > 0.02
+      shadowMesh.position.x = avatarGroup.position.x
+      shadowMesh.position.y = -2.40 - bobY * 0.08
+      const shadowScale = 1.0 - bobY * 0.28
+      shadowMesh.scale.set(shadowScale, 1.0, 1.0)
+      shadowMat.opacity = shadowVis * (darkSmooth > 0.5 ? 0.28 : 0.68)
+      shadowMat.color.setHex(darkSmooth > 0.5 ? 0xe11d48 : 0xffffff)
+
+      // Update rushing atmospheric depth motes (upward stream while falling, curl drift in Zero-G)
+      const mArr = moteGeo.attributes.position.array
+      const zeroGNow = zeroGRef.current
+      const streamSpeed = reduced ? 0 : (zeroGNow ? 0.32 : (0.55 + Math.abs(vel) * 2.8))
+      for (let i = 0; i < moteCount; i++) {
+        const s = moteSeed[i]
+        mArr[i * 3 + 1] += dt * streamSpeed * (0.65 + (i % 5) * 0.18)
+        if (zeroGNow && !reduced) {
+          mArr[i * 3 + 0] += Math.sin(t * 0.9 + s) * dt * 0.42
+          mArr[i * 3 + 2] += Math.cos(t * 0.7 + s) * dt * 0.22
+        } else {
+          mArr[i * 3 + 0] += Math.sin(t * 0.35 + s) * dt * 0.08
+        }
+        if (mArr[i * 3 + 1] > 5.4) mArr[i * 3 + 1] = -5.4
+        if (mArr[i * 3 + 0] > 7.5) mArr[i * 3 + 0] = -7.5
+        if (mArr[i * 3 + 0] < -7.5) mArr[i * 3 + 0] = 7.5
+      }
+      moteGeo.attributes.position.needsUpdate = true
+      const moteVis = Math.max(wWorks, wAbout * 0.45, wContact * 0.35)
+      dustPoints.visible = moteVis > 0.04
+      moteMat.opacity = (zeroGNow ? 0.42 : 0.22) * moteVis
+      moteMat.color.setHex(zeroGNow ? 0xe11d48 : (darkSmooth > 0.5 ? 0xf4f4f6 : 0x18181b))
 
       avatarGroup.scale.setScalar(avScale)
       avatarGroup.rotation.z = Math.sin(t * 0.9) * 0.025 - mouseSmooth.x * 0.045 + Math.max(-0.14, Math.min(0.14, vel * 0.08))
@@ -748,6 +968,7 @@ export default function StudioRoomCanvas({
         if (angleTextures[idx]) avatarMat.uniforms.uCurr.value = angleTextures[idx]
         avatarMat.uniforms.uClayBlend.value = targetClayBlend
         avatarMat.uniforms.uOpacity.value = avatarVis
+        avatarMat.uniforms.uDark.value = darkSmooth
         avatarMat.uniforms.uTime.value = t
         avatarMat.uniforms.uVelocity.value = vel
         avatarMat.uniforms.uMouseX.value = mouseSmooth.x
@@ -827,21 +1048,23 @@ export default function StudioRoomCanvas({
 
         const s = (matches ? 1.0 : 0.82) * (1.0 + item.hoverAmt * 0.16)
         item.mesh.scale.setScalar(s)
-        // Softly fade plates sweeping right between camera and center avatar face so likeness stays crisp
+        // Cleanly part & fade cards passing directly in front of the center avatar silhouette (never ghostly gray overlap!)
         let faceClear = 1.0
-        if (!isZeroG && item.mesh.position.z > 0.35 && item.mesh.position.y > -0.7 && item.mesh.position.y < 2.25) {
+        if (!isZeroG && item.mesh.position.z > 0.08 && item.mesh.position.y > -1.35 && item.mesh.position.y < 2.55) {
           const dx = Math.abs(item.mesh.position.x)
-          if (dx < 2.25) {
-            faceClear = 0.18 + 0.82 * THREE.MathUtils.smoothstep(dx, 1.05, 2.25)
+          if (dx < 2.65) {
+            faceClear = THREE.MathUtils.smoothstep(dx, 1.45, 2.65)
           }
         }
-        item.mat.uniforms.uOpacity.value = (matches ? 1.0 : 0.22) * worksFade * faceClear
+        const finalCardAlpha = (matches ? 1.0 : 0.22) * worksFade * faceClear
+        item.mat.uniforms.uOpacity.value = finalCardAlpha
+        item.mat.depthWrite = faceClear > 0.92
         item.mat.uniforms.uHover.value = item.hoverAmt
         item.mat.uniforms.uActive.value = item.activeAmt
         item.mat.uniforms.uVelocity.value = vel
         item.mat.uniforms.uTime.value = t
         item.mat.uniforms.uDark.value = darkSmooth
-        item.mesh.visible = worksFade > 0.015
+        item.mesh.visible = worksFade > 0.015 && finalCardAlpha > 0.02
       })
 
       // Pass 1 -> sceneRT (Grid + Falling Avatar + Helical Poster Plates)
@@ -880,6 +1103,8 @@ export default function StudioRoomCanvas({
       lensQuad.geometry.dispose(); lensMat.dispose()
       avatarGeo.dispose(); angleTextures.forEach((tx) => tx?.dispose()); texClay?.dispose(); avatarMat.dispose()
       glowTex.dispose(); glowMat.dispose(); glowMesh.geometry.dispose()
+      shadowTex.dispose(); shadowMat.dispose(); shadowGeo.dispose()
+      moteTex.dispose(); moteMat.dispose(); moteGeo.dispose()
       cardGeo.dispose()
       cardItems.forEach((c) => { c.tex.dispose(); c.mat.dispose() })
       timer.dispose()

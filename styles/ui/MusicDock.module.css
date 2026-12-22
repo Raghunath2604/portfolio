@@ -4,10 +4,11 @@
   right: clamp(14px, 3vw, 38px);
   z-index: 48;
   width: min(336px, calc(100vw - 28px));
-  background: var(--modal-bg);
+  background: color-mix(in srgb, var(--modal-bg) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
   border: 1px solid var(--line);
   padding: 14px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--frame-shadow);
   color: var(--ink);
 }
 
